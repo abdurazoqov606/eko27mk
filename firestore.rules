@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // Fields: id, name, email, avatar, points, balance, rank, level, xp, maxXp, joinedDate, timestamp
+    //
+    // Collection: global_chat
+    // Fields: senderId, senderName, senderAvatar, type, text, mediaUrl, timestamp
+    //
+    // Collection: presence
+    // Fields: lastSeen, active
+    // ===============================================================
+
+    // Helper functions
+    function isValidUser(data) {
+      return data.name is string && data.name.size() > 0;
+    }
+
+    function isValidChatMessage(data) {
+      return data.senderId is string && data.type in ['text', 'image'];
+    }
+
+    // IMPORTANT: The app currently uses a custom local storage user system, 
+    // not Firebase Authentication. Therefore, request.auth is null.
+    // To allow the app to function, we permit public access for now.
+    // WARNING: This is insecure. Consider implementing Firebase Auth for production.
+
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update: if isValidUser(request.resource.data);
+    }
+
+    match /global_chat/{messageId} {
+      allow read: if true;
+      allow create: if isValidChatMessage(request.resource.data);
+    }
+
+    match /presence/{sessionId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /news/{newsId} {
+      allow read: if true;
+      allow write: if false; // Only admin via console
+    }
+
+    match /library/{articleId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /games/{gameId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

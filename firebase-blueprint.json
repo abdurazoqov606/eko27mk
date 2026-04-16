@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "App user profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "avatar": { "type": "string" },
+        "points": { "type": "number" },
+        "balance": { "type": "number" },
+        "rank": { "type": "string" },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "maxXp": { "type": "number" },
+        "joinedDate": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Global chat message",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderAvatar": { "type": "string" },
+        "type": { "type": "string", "enum": ["text", "image"] },
+        "text": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "type", "timestamp"]
+    },
+    "Presence": {
+      "title": "Presence",
+      "description": "User presence status",
+      "type": "object",
+      "properties": {
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "active": { "type": "boolean" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/global_chat/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Global chat messages"
+    },
+    "/presence/{sessionId}": {
+      "schema": "Presence",
+      "description": "Online status tracking"
+    },
+    "/news/{newsId}": {
+      "schema": "object",
+      "description": "Eco news articles"
+    },
+    "/library/{articleId}": {
+      "schema": "object",
+      "description": "Eco library articles"
+    },
+    "/games/{gameId}": {
+      "schema": "object",
+      "description": "Eco games list"
+    }
+  }
+}

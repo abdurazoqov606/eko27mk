@@ -1,21 +1,22 @@
 
 import { initializeApp } from "firebase/app";
 import { initializeFirestore } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD1gDtUFUc6FxiGlyVLtMk1qf4VtRTzVgc",
-  authDomain: "eko27-2c43b.firebaseapp.com",
-  projectId: "eko27-2c43b",
-  storageBucket: "eko27-2c43b.firebasestorage.app",
-  messagingSenderId: "50646695376",
-  appId: "1:50646695376:web:8fdf72a071af4aad398dd5",
-  measurementId: "G-DPFJR6YD18"
+  apiKey: "AIzaSyC7RBsfpLUKbUC3RKAxxVmAcaLb4_ZraQs",
+  authDomain: "eko27m.firebaseapp.com",
+  databaseURL: "https://eko27m-default-rtdb.firebaseio.com",
+  projectId: "eko27m",
+  storageBucket: "eko27m.firebasestorage.app",
+  messagingSenderId: "1006119432236",
+  appId: "1:1006119432236:web:5b567eb62f503a45712189",
+  measurementId: "G-XY1QYQ6XX2"
 };
 
 const app = initializeApp(firebaseConfig);
 
-// initializeFirestore ishlatiladi va experimentalForceLongPolling yoqiladi
-// Bu ba'zi tarmoqlarda (firewall yoki proksi) ulanishdagi 10 soniyalik kutish xatolarini tuzatadi
+export const auth = getAuth(app);
 export const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });

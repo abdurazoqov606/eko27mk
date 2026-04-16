@@ -4,6 +4,58 @@ import { X, Loader2, ArrowRight, Sparkles, ShieldAlert } from 'lucide-react';
 import { User } from '../types';
 import { db } from '../firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth } from '../firebase';
+
+enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId: string | undefined;
+    email: string | null | undefined;
+    emailVerified: boolean | undefined;
+    isAnonymous: boolean | undefined;
+    tenantId: string | null | undefined;
+    providerInfo: {
+      providerId: string;
+      displayName: string | null;
+      email: string | null;
+      photoUrl: string | null;
+    }[];
+  }
+}
+
+function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth?.currentUser?.uid,
+      email: auth?.currentUser?.email,
+      emailVerified: auth?.currentUser?.emailVerified,
+      isAnonymous: auth?.currentUser?.isAnonymous,
+      tenantId: auth?.currentUser?.tenantId,
+      providerInfo: auth?.currentUser?.providerData.map(provider => ({
+        providerId: provider.providerId,
+        displayName: provider.displayName,
+        email: provider.email,
+        photoUrl: provider.photoURL
+      })) || []
+    },
+    operationType,
+    path
+  }
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
 
 interface AuthModalProps {
   onClose: () => void;
@@ -51,11 +103,21 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
         joinedDate: new Date().toISOString().split('T')[0]
       };
 
-      await setDoc(doc(db, "users", userId), { ...mockUser, timestamp: serverTimestamp() });
+      const userPath = `users/${userId}`;
+      try {
+        await setDoc(doc(db, "users", userId), { ...mockUser, timestamp: serverTimestamp() });
+      } catch (e) {
+        handleFirestoreError(e, OperationType.WRITE, userPath);
+      }
       onLoginSuccess(mockUser);
     } catch (err) {
       console.error("Firestore error:", err);
-      alert("Xatolik yuz berdi. Iltimos qayta urinib ko'ring.");
+      const msg = err instanceof Error ? err.message : "Xatolik yuz berdi";
+      if (msg.includes('permission-denied')) {
+        alert("Firebase-da ruxsat yo'q (Rules). Iltimos Firebase Console-da Rules-ni 'allow read, write: if true;' qiling.");
+      } else {
+        alert("Xatolik yuz berdi. Iltimos qayta urinib ko'ring.");
+      }
     }
     setLoading(false);
   };
