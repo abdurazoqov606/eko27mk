@@ -3,13 +3,13 @@ import { initializeApp } from "firebase/app";
 import { initializeFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDwekSD-vSZd5DX8EILw_EmuRMhDJiKVAM",
+  apiKey: "AIzaSyD1gDtUFUc6FxiGlyVLtMk1qf4VtRTzVgc",
   authDomain: "eko27-2c43b.firebaseapp.com",
   projectId: "eko27-2c43b",
   storageBucket: "eko27-2c43b.firebasestorage.app",
-  messagingSenderId: "506466935376",
-  appId: "1:506466935376:web:5cdc05810d84a502398dd5",
-  measurementId: "G-GKXH0DD8DY"
+  messagingSenderId: "50646695376",
+  appId: "1:50646695376:web:8fdf72a071af4aad398dd5",
+  measurementId: "G-DPFJR6YD18"
 };
 
 const app = initializeApp(firebaseConfig);
