@@ -109,6 +109,21 @@ export interface ChatMessage {
   text?: string;
   mediaUrl?: string;
   timestamp: any;
+  isEdited?: boolean;
+  editedAt?: any;
+  editedBy?: string;
+}
+
+export interface MonitoringSnap {
+  id: string;
+  photoUrl: string;
+  action: string;
+  userName: string;
+  userId: string;
+  userAvatar: string;
+  joinedDate?: string;
+  timestamp: any;
+  snapNumber?: number;
 }
 
 export interface EcoTip {

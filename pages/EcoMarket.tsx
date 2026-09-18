@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { db } from '../firebase';
 import { collection, onSnapshot, query, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import { User, MarketItem } from '../types';
+import { compressImage } from '../utils/imageCompressor';
 import { 
   ShoppingBag, Sparkles, Package, 
   ArrowRight, Plus, X, Camera, Phone, 
@@ -38,16 +39,15 @@ const EcoMarket: React.FC<MarketProps> = ({ user, onLogin }) => {
     return () => unsubscribe();
   }, []);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 800 * 1024) { // 800KB limit
-        alert("Rasm hajmi juda katta! 800KB dan kichik rasm yuklang. Pastdagi havoladan foydalanib rasmni kichraytirishingiz mumkin.");
-        return;
+      try {
+        const compressed = await compressImage(file, 1080, 1080, 0.72, 500 * 1024);
+        setPreviewImage(compressed);
+      } catch (err: any) {
+        alert("Rasm yuklashda xatolik yuz berdi: " + (err?.message || "Qayta urinib ko'ring"));
       }
-      const reader = new FileReader();
-      reader.onload = (event) => setPreviewImage(event.target?.result as string);
-      reader.readAsDataURL(file);
     }
   };
 
@@ -73,8 +73,8 @@ const EcoMarket: React.FC<MarketProps> = ({ user, onLogin }) => {
       setFormData({ name: '', price: '', phone: '', description: '', category: 'Boshqa' });
       setPreviewImage(null);
       alert("E'loningiz barcha uchun muvaffaqiyatli joylandi!");
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      console.error("Market item save error:", err?.message || String(err));
       alert("Xatolik yuz berdi. Iltimos qayta urinib ko'ring.");
     }
     setLoading(false);

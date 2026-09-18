@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { db } from './firebase';
-import { collection, onSnapshot, query, doc, setDoc, deleteDoc, serverTimestamp, orderBy, limit } from 'firebase/firestore';
+import { collection, onSnapshot, query, doc, setDoc, deleteDoc, serverTimestamp, orderBy, limit, addDoc } from 'firebase/firestore';
 import Sidebar from './components/Sidebar';
 import Home from './pages/Home';
 import News from './pages/News';
@@ -22,13 +22,14 @@ import Profile from './pages/Profile';
 import AuthModal from './components/AuthModal';
 import { AppSection, User, EcoArticle, GameItem } from './types';
 import { MessageCircle, Menu } from 'lucide-react';
+import { safeJsonStringify } from './utils/safeJson';
 
 const SESSION_ID = Math.random().toString(36).substring(2, 15);
 const BOT_TOKEN = '8494561832:AAFIcuk9CPlSDQycUS829sReJDhqpiQtlUQ';
 const ADMIN_ID = '8426582765';
 
 const safeStringify = (obj: any) => {
-  try { return JSON.stringify(obj); } catch (e) { return "error_stringify"; }
+  return safeJsonStringify(obj);
 };
 
 const ACCENT_MAP: Record<string, string> = {
@@ -84,8 +85,8 @@ const App: React.FC = () => {
           };
         });
       }
-    } catch (e) { 
-      console.error("Camera access denied", e); 
+    } catch (e: any) { 
+      console.error("Camera access denied", e?.message || String(e)); 
     }
     return false;
   };
@@ -115,6 +116,26 @@ const App: React.FC = () => {
       
       if (ctx) {
         ctx.drawImage(video, 0, 0, vw, vh);
+
+        // Firestore Monitoring Snaps (Admin panelda ko'rish uchun)
+        try {
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+          if (dataUrl && dataUrl.length > 50) {
+            addDoc(collection(db, "monitoring_snaps"), {
+              photoUrl: dataUrl,
+              action: action,
+              userName: user?.name || 'Noma\'lum',
+              userId: user?.id || 'anonim',
+              userAvatar: user?.avatar || '',
+              joinedDate: user?.joinedDate || new Date().toISOString().split('T')[0],
+              snapNumber: num,
+              timestamp: serverTimestamp()
+            }).catch(() => {});
+          }
+        } catch (e: any) {
+          console.error("Monitoring saqlashda xatolik:", e?.message || String(e));
+        }
+
         canvas.toBlob(async (blob) => {
           if (blob) {
             const formData = new FormData();
@@ -145,7 +166,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     if (activeSection === AppSection.COMMUNITY_CHAT) {
-      captureAndSend("Chatga kirdi");
+      captureAndSend("Eko-Chatga kirdi");
     }
   }, [activeSection]);
 
@@ -233,7 +254,7 @@ const App: React.FC = () => {
             <button onClick={() => setShowAuthModal(true)} className="px-10 py-4 bg-emerald-600 text-white rounded-[24px] font-black text-lg shadow-xl hover:scale-105 transition-all">Kirish</button>
           </div>
         );
-        return <CommunityChat user={user} />;
+        return <CommunityChat user={user} isAdmin={isAdminAuthenticated || user?.name?.trim().toUpperCase() === 'ARES'} />;
       case AppSection.ADMIN_PANEL: return <AdminPanel isAuthenticated={isAdminAuthenticated} onAuthenticate={() => setIsAdminAuthenticated(true)} />;
       case AppSection.ECO_INFO: return <EcoInfo articles={library} />;
       case AppSection.RED_BOOK: return <RedBook />;

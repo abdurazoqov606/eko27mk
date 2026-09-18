@@ -5,6 +5,7 @@ import { User } from '../types';
 import { db } from '../firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth } from '../firebase';
+import { safeJsonStringify } from '../utils/safeJson';
 
 enum OperationType {
   CREATE = 'create',
@@ -43,18 +44,19 @@ function handleFirestoreError(error: unknown, operationType: OperationType, path
       emailVerified: auth?.currentUser?.emailVerified,
       isAnonymous: auth?.currentUser?.isAnonymous,
       tenantId: auth?.currentUser?.tenantId,
-      providerInfo: auth?.currentUser?.providerData.map(provider => ({
+      providerInfo: auth?.currentUser?.providerData ? auth.currentUser.providerData.map(provider => ({
         providerId: provider.providerId,
         displayName: provider.displayName,
         email: provider.email,
         photoUrl: provider.photoURL
-      })) || []
+      })) : []
     },
     operationType,
     path
-  }
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  };
+  const serialized = safeJsonStringify(errInfo);
+  console.error('Firestore Error: ', serialized);
+  throw new Error(serialized);
 }
 
 interface AuthModalProps {

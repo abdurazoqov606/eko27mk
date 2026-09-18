@@ -2,6 +2,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { setupSafeJsonStringify } from './utils/safeJson';
+
+// Global circular-safe JSON stringify patch
+setupSafeJsonStringify();
 
 // Vercel/Vite muhitida brauzerda xatolik bo'lmasligi uchun shim
 if (typeof window !== 'undefined') {

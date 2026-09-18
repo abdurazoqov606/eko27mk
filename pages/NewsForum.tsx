@@ -4,6 +4,7 @@ import { db } from '../firebase';
 import { collection, onSnapshot, query, orderBy, updateDoc, doc, serverTimestamp, increment, addDoc } from 'firebase/firestore';
 import { ContestSubmission, ContestConfig, User } from '../types';
 import { Trophy, Rocket, Award, Camera, X, Heart, Search, Send, Loader2, Medal, ExternalLink } from 'lucide-react';
+import { compressImage } from '../utils/imageCompressor';
 
 interface NewsForumProps {
   user: User | null;
@@ -59,13 +60,15 @@ const NewsForum: React.FC<NewsForumProps> = ({ user, onLogin, onLike }) => {
     } catch (err) { alert("Xatolik yuz berdi."); }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 800 * 1024) { alert("Rasm hajmi juda katta!"); return; }
-      const reader = new FileReader();
-      reader.onload = (event) => setPreviewImage(event.target?.result as string);
-      reader.readAsDataURL(file);
+      try {
+        const compressed = await compressImage(file, 1080, 1080, 0.72, 500 * 1024);
+        setPreviewImage(compressed);
+      } catch (err: any) {
+        alert("Rasm yuklashda xatolik yuz berdi: " + (err?.message || "Qayta urinib ko'ring"));
+      }
     }
   };
 

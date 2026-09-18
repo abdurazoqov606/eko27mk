@@ -44,7 +44,7 @@ const News: React.FC<NewsProps> = ({ articles, user }) => {
 
       setComments(fetchedComments);
     }, (error) => {
-      console.error("Firestore error:", error);
+      console.error("Firestore error:", error?.message || String(error));
     });
 
     return () => unsubscribe();
@@ -72,8 +72,8 @@ const News: React.FC<NewsProps> = ({ articles, user }) => {
         timestamp: serverTimestamp()
       });
       setCommentText('');
-    } catch (err) {
-      console.error("Comment error:", err);
+    } catch (err: any) {
+      console.error("Comment error:", err?.message || String(err));
       alert("Xatolik yuz berdi.");
     } finally {
       setIsSending(false);
