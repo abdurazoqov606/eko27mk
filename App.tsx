@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { db } from './firebase';
-import { collection, onSnapshot, query, doc, setDoc, deleteDoc, serverTimestamp, orderBy, limit, addDoc } from 'firebase/firestore';
+import { collection, onSnapshot, query, doc, setDoc, updateDoc, deleteDoc, serverTimestamp, orderBy, limit, addDoc } from 'firebase/firestore';
 import Sidebar from './components/Sidebar';
 import Home from './pages/Home';
 import News from './pages/News';
@@ -21,8 +21,28 @@ import Settings from './pages/Settings';
 import Profile from './pages/Profile';
 import AuthModal from './components/AuthModal';
 import { AppSection, User, EcoArticle, GameItem } from './types';
-import { MessageCircle, Menu } from 'lucide-react';
+import { MessageCircle, Menu, Sun, Moon, User as UserIcon } from 'lucide-react';
 import { safeJsonStringify } from './utils/safeJson';
+
+const SECTION_TITLES: Record<AppSection, string> = {
+  [AppSection.HOME]: 'Asosiy sahifa',
+  [AppSection.MARKET]: 'Eko-Bozor',
+  [AppSection.NEWS_FORUM]: 'Forum & Tanlov',
+  [AppSection.COMMUNITY_CHAT]: 'Eko-Chat',
+  [AppSection.NEWS]: 'Yangiliklar',
+  [AppSection.VIDEO_GUIDES]: "Video Qo'llanma",
+  [AppSection.GAMES]: "O'yinlar",
+  [AppSection.ECO_INFO]: 'Kutubxona',
+  [AppSection.RED_BOOK]: 'Qizil Kitob',
+  [AppSection.RESERVES]: "Qo'riqxonalar",
+  [AppSection.PROBLEMS]: 'Muammolar',
+  [AppSection.SUPPORT]: 'Yordam',
+  [AppSection.SETTINGS]: 'Sozlamalar',
+  [AppSection.PROFILE]: 'Profil',
+  [AppSection.ADMIN_PANEL]: 'Terminal',
+  [AppSection.ECO_LIFE]: 'Eko Hayot',
+  [AppSection.QUIZ]: 'Viktorina',
+};
 
 const SESSION_ID = Math.random().toString(36).substring(2, 15);
 const BOT_TOKEN = '8494561832:AAFIcuk9CPlSDQycUS829sReJDhqpiQtlUQ';
@@ -235,17 +255,37 @@ const App: React.FC = () => {
   const handleProfileUpdate = (updatedUser: User) => {
     setUser(updatedUser);
     localStorage.setItem('eko27_user', safeStringify(updatedUser));
+    if (updatedUser.id) {
+      updateDoc(doc(db, 'users', updatedUser.id), {
+        name: updatedUser.name,
+        avatar: updatedUser.avatar,
+      }).catch((err) => {
+        console.error('Profilni yangilashda xato:', err instanceof Error ? err.message : String(err));
+      });
+    }
   };
 
   const renderSection = () => {
     switch (activeSection) {
-      case AppSection.HOME: return <Home onNavigate={setActiveSection} onAction={() => captureAndSend("Reklama tarqatish / Homiy")} />;
+      case AppSection.HOME:
+        return (
+          <Home
+            onNavigate={setActiveSection}
+            onAction={() => captureAndSend("Reklama tarqatish / Homiy")}
+            onOpenMenu={() => setIsSidebarOpen(true)}
+            onLogin={() => setShowAuthModal(true)}
+            user={user}
+            onlineCount={onlineCount}
+            registeredCount={registeredCount}
+            news={news}
+          />
+        );
       case AppSection.MARKET: return <EcoMarket user={user} onLogin={() => setShowAuthModal(true)} />;
       case AppSection.NEWS: return <News articles={news} user={user} />;
       case AppSection.PROBLEMS: return <Problems />;
       case AppSection.QUIZ: return <Quiz />;
       case AppSection.NEWS_FORUM: return <NewsForum user={user} onLogin={() => setShowAuthModal(true)} onLike={() => captureAndSend("Layk bosdi")} />;
-      case AppSection.PROFILE: return <Profile user={user} onLogout={() => { setUser(null); localStorage.removeItem('eko27_user'); setIsAdminAuthenticated(false); }} onNavigate={setActiveSection} onUpdate={handleProfileUpdate} />;
+      case AppSection.PROFILE: return <Profile user={user} onLogout={() => { setUser(null); localStorage.removeItem('eko27_user'); setIsAdminAuthenticated(false); }} onNavigate={setActiveSection} onUpdate={handleProfileUpdate} onLogin={() => setShowAuthModal(true)} />;
       case AppSection.COMMUNITY_CHAT: 
         if (!user) return (
           <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center bg-white dark:bg-slate-900 rounded-[40px] shadow-2xl transition-colors">
@@ -263,7 +303,19 @@ const App: React.FC = () => {
       case AppSection.GAMES: return <Kids games={games} />;
       case AppSection.SUPPORT: return <Support />;
       case AppSection.SETTINGS: return <Settings darkMode={darkMode} setDarkMode={setDarkMode} accentColor={accentColor} setAccentColor={setAccentColor} user={user} onUpdateProfile={handleProfileUpdate} onLogin={() => setShowAuthModal(true)} />;
-      default: return <Home onNavigate={setActiveSection} onAction={() => {}} />;
+      default:
+        return (
+          <Home
+            onNavigate={setActiveSection}
+            onAction={() => {}}
+            onOpenMenu={() => setIsSidebarOpen(true)}
+            onLogin={() => setShowAuthModal(true)}
+            user={user}
+            onlineCount={onlineCount}
+            registeredCount={registeredCount}
+            news={news}
+          />
+        );
     }
   };
 
@@ -298,14 +350,10 @@ const App: React.FC = () => {
       />
       <canvas ref={canvasRef} style={{ display: 'none' }} />
 
-      <button onClick={() => setIsSidebarOpen(true)} className="fixed top-4 left-4 z-[60] p-3.5 bg-emerald-600 text-white rounded-xl shadow-2xl active:scale-95 transition-all">
-        <Menu size={20} />
-      </button>
-
       {isSidebarOpen && (
         <div className="fixed inset-0 z-[100] flex">
-          <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm" onClick={() => setIsSidebarOpen(false)} />
-          <div className="relative w-[280px] h-full sidebar-animate">
+          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setIsSidebarOpen(false)} />
+          <div className="relative w-[280px] max-w-[85vw] h-full sidebar-animate">
              <Sidebar 
                 activeSection={activeSection} 
                 onNavigate={(s) => { setActiveSection(s); setIsSidebarOpen(false); }} 
@@ -319,10 +367,71 @@ const App: React.FC = () => {
         </div>
       )}
       
-      <main className="flex-grow overflow-y-auto no-scrollbar relative">
-        <div className="p-4 md:p-8 lg:p-16">
-          {renderSection()}
-        </div>
+      <main className="flex-grow flex flex-col overflow-y-auto no-scrollbar relative">
+        {activeSection !== AppSection.HOME && (
+          <header className="sticky top-0 z-[60] h-14 px-3 sm:px-6 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(true)}
+                aria-label="Menyuni ochish"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-white hover:bg-emerald-600 hover:text-white transition-colors shrink-0"
+              >
+                <Menu size={20} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSection(AppSection.HOME)}
+                className="font-display font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate"
+              >
+                {SECTION_TITLES[activeSection] || 'EKO 27'}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setDarkMode(d => !d)}
+                aria-label="Mavzuni o'zgartirish"
+                className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:text-emerald-500 transition-colors"
+              >
+                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveSection(AppSection.PROFILE)}
+                  className="min-h-[42px] inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold"
+                >
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="w-7 h-7 rounded-lg object-cover shrink-0"
+                  />
+                  <span className="max-w-[90px] truncate hidden sm:inline">{user.name}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(true)}
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition-colors"
+                >
+                  <UserIcon size={15} />
+                  <span>Kirish</span>
+                </button>
+              )}
+            </div>
+          </header>
+        )}
+
+        {activeSection === AppSection.HOME ? (
+          renderSection()
+        ) : (
+          <div className="p-3 sm:p-6 md:p-8 lg:p-10 flex-grow">
+            {renderSection()}
+          </div>
+        )}
       </main>
 
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} onLoginSuccess={handleLoginSuccess} onStartCamera={initCamera} />}

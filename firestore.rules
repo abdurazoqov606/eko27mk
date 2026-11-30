@@ -5,7 +5,7 @@ service cloud.firestore {
     // Assumed Data Model
     // ===============================================================
     // Collection: users
-    // Fields: id, name, email, avatar, points, balance, rank, level, xp, maxXp, joinedDate, timestamp
+    // Fields: id, name, username, usernameLower, email, avatar, points, balance, rank, level, xp, maxXp, joinedDate, timestamp
     //
     // Collection: global_chat
     // Fields: senderId, senderName, senderAvatar, type, text, mediaUrl, timestamp
@@ -16,7 +16,8 @@ service cloud.firestore {
 
     // Helper functions
     function isValidUser(data) {
-      return data.name is string && data.name.size() > 0;
+      return data.name is string && data.name.size() > 0 &&
+             (!('usernameLower' in data) || (data.usernameLower is string && data.usernameLower.size() >= 5));
     }
 
     function isValidChatMessage(data) {

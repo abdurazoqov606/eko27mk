@@ -53,6 +53,7 @@ const CommunityChat: React.FC<CommunityChatProps> = ({ user, isAdmin }) => {
   const [compressingImage, setCompressingImage] = useState(false);
   const [activeLightboxImg, setActiveLightboxImg] = useState<string | null>(null);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
 
   // ARES Admin tahrirlash holati
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
@@ -80,7 +81,7 @@ const CommunityChat: React.FC<CommunityChatProps> = ({ user, isAdmin }) => {
       setEditText('');
     } catch (e: any) {
       console.error("Xabarni tahrirlashda xato:", e?.message || String(e));
-      alert("Xabarni tahrirlashda xatolik yuz berdi!");
+      setChatError("Xabarni tahrirlashda xatolik yuz berdi.");
     } finally {
       setEditLoading(false);
     }
@@ -95,7 +96,7 @@ const CommunityChat: React.FC<CommunityChatProps> = ({ user, isAdmin }) => {
       }
     } catch (e: any) {
       console.error("O'chirishda xato:", e?.message || String(e));
-      alert("Xabarni o'chirishda xatolik yuz berdi!");
+      setChatError("Xabarni o'chirishda xatolik yuz berdi.");
     }
   };
   
@@ -175,7 +176,7 @@ const CommunityChat: React.FC<CommunityChatProps> = ({ user, isAdmin }) => {
     } catch (e: any) {
       const msg = e instanceof Error ? e.message : String(e);
       console.error("Xabar yuborishda xato:", msg);
-      alert("Xabar yuborishda xatolik yuz berdi: " + msg);
+      setChatError("Xabar yuborishda xatolik yuz berdi: " + msg);
     } finally {
       setLoading(false);
     }
@@ -186,6 +187,7 @@ const CommunityChat: React.FC<CommunityChatProps> = ({ user, isAdmin }) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setChatError(null);
     setCompressingImage(true);
     try {
       const compressed = await compressImage(file, 1080, 1080, 0.72, 500 * 1024);
@@ -193,7 +195,7 @@ const CommunityChat: React.FC<CommunityChatProps> = ({ user, isAdmin }) => {
     } catch (err: any) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error("Rasm siqishda xato:", msg);
-      alert("Rasmni yuklashda xatolik yuz berdi: " + msg);
+      setChatError("Rasmni yuklashda xatolik yuz berdi: " + msg);
     } finally {
       setCompressingImage(false);
       // Input qiymatini tozalash
@@ -240,63 +242,64 @@ const CommunityChat: React.FC<CommunityChatProps> = ({ user, isAdmin }) => {
   }, [messages, searchQuery]);
 
   return (
-    <div className="relative flex flex-col h-[85vh] md:h-[calc(100vh-130px)] max-w-5xl mx-auto bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-xl rounded-3xl md:rounded-[40px] overflow-hidden shadow-2xl border border-slate-200/80 dark:border-slate-800/80 transition-all">
+    <div className="relative flex flex-col h-[calc(100dvh-84px)] md:h-[calc(100vh-120px)] max-w-5xl mx-auto bg-white dark:bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-slate-200 dark:border-white/10 transition-all">
       
-      {/* 1. YUQORI ZAMONAVIY HEADER */}
-      <header className="relative z-30 px-4 md:px-7 py-3.5 md:py-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-3 md:gap-4">
-          <div className="relative">
-            <div className="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25">
-              <Leaf className="w-6 h-6 animate-pulse" />
-            </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full" />
+      {/* 1. YUQORI HEADER */}
+      <header className="relative z-30 px-3.5 sm:px-6 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shrink-0">
+            <Leaf className="w-5 h-5" />
           </div>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base md:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                Eko-Hamjamiyat Chati
-              </h2>
-              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                <Globe2 size={11} /> Jonli
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-              <span>Tayloq 27-maktab o'quvchilari va faollari</span>
-              <span className="inline-block w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">{messages.length} ta xabar</span>
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+              Eko-Hamjamiyat Chati
+            </h2>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-mono-num truncate">
+              <span>Jonli muloqot</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{messages.length} xabar</span>
             </p>
           </div>
         </div>
 
         {/* Header boshqaruv tugmalari */}
-        <div className="flex items-center gap-1.5 md:gap-2">
-          {/* Qidiruv tugmasi */}
+        <div className="flex items-center gap-1 shrink-0">
           <button
+            type="button"
             onClick={() => {
               setIsSearchOpen(!isSearchOpen);
               if (isSearchOpen) setSearchQuery('');
             }}
-            className={`p-2.5 rounded-xl transition-all ${
+            className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl transition-all ${
               isSearchOpen 
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30' 
-                : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-emerald-600 text-white' 
+                : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10'
             }`}
             title="Chat ichidan qidirish"
           >
             <Search size={18} />
           </button>
 
-          {/* Ma'lumot tugmasi */}
           <button
+            type="button"
             onClick={() => setShowInfoModal(true)}
-            className="p-2.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition-all"
             title="Chat qoidalari va yordam"
           >
             <Info size={18} />
           </button>
         </div>
       </header>
+
+      {chatError && (
+        <div className="px-4 py-2 bg-rose-500/10 border-b border-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-semibold flex items-center justify-between gap-2">
+          <span>{chatError}</span>
+          <button type="button" onClick={() => setChatError(null)} className="p-1">
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {/* Qidiruv paneli (ochilganda) */}
       {isSearchOpen && (

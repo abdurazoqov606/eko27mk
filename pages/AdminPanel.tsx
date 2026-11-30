@@ -4,10 +4,11 @@ import { db } from '../firebase';
 import { collection, onSnapshot, doc, setDoc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, limit } from 'firebase/firestore';
 import { ContestConfig, EcoArticle, GameItem, RedBookConfig, NatureReserve, ContestSubmission, EcoVideo, MonitoringSnap } from '../types';
 import { compressImage } from '../utils/imageCompressor';
+import AdminFaceScanner from '../components/AdminFaceScanner';
 import { 
   Lock, Trophy, LayoutDashboard, Save, Newspaper, BookOpen, Trash2, Edit3,
   Loader2, Image as ImageIcon, Gamepad2, X, Book, Leaf, MapPin, Terminal, Upload, Camera, Users, Phone, Heart, Link as LinkIcon, FileText, Video,
-  Eye, Download, Search, RefreshCw, CheckCircle2, Clock, Calendar, ShieldCheck, Filter, Grid, List
+  Eye, EyeOff, Download, Search, RefreshCw, CheckCircle2, Clock, Calendar, ShieldCheck, Filter, Grid, List
 } from 'lucide-react';
 
 interface AdminPanelProps {
@@ -17,6 +18,11 @@ interface AdminPanelProps {
 
 const AdminPanel: React.FC<AdminPanelProps> = ({ isAuthenticated, onAuthenticate }) => {
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [faceVerified, setFaceVerified] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [confirmBiometricReset, setConfirmBiometricReset] = useState(false);
+  const [biometricNotice, setBiometricNotice] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'contest' | 'news' | 'library' | 'games' | 'red_book' | 'reserves' | 'videos' | 'monitoring'>('news');
   const [contestSubTab, setContestSubTab] = useState<'settings' | 'submissions'>('submissions');
   const [loading, setLoading] = useState(false);
@@ -156,17 +162,20 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ isAuthenticated, onAuthenticate
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === '2010abbos') {
+    setAuthError(null);
+    if (password === '20102010Abbos') {
       setIsHacking(true);
       if (loginAudioRef.current) {
         loginAudioRef.current.currentTime = 0;
         loginAudioRef.current.play().catch(() => {});
       }
-      const phrases = ['INITIALIZING...', 'BYPASSING SECURITY...', 'ACCESS GRANTED: ARES'];
+      const phrases = ['BIOMETRIC MATCH: ABBOS', 'BYPASSING SECURITY...', 'ACCESS GRANTED: ROOT'];
       let i = 0;
       const interval = setInterval(() => { if (i < phrases.length) { setHackText(phrases[i]); i++; } }, 800);
-      setTimeout(() => { clearInterval(interval); setIsHacking(false); onAuthenticate(); }, 4000);
-    } else { alert('Xato!'); }
+      setTimeout(() => { clearInterval(interval); setIsHacking(false); onAuthenticate(); }, 3200);
+    } else {
+      setAuthError("ACCESS DENIED: Noto'g'ri maxfiy kod!");
+    }
   };
 
   const handleSaveItem = async () => {
@@ -255,47 +264,137 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ isAuthenticated, onAuthenticate
   };
 
   return (
-    <div className="animate-fade-in pb-20 pt-10 px-4 md:px-0">
+    <div className="animate-fade-in pb-20 pt-2">
       <audio ref={loginAudioRef} src="https://raw.githubusercontent.com/abdurazoqov606/Mus/main/b1859765.mp3" preload="auto" />
 
       {isHacking && (
-        <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black">
-          <Terminal size={100} className="text-emerald-500 animate-pulse mb-8" />
-          <p className="text-emerald-400 font-mono text-lg tracking-widest text-center">{hackText}</p>
+        <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black px-6">
+          <Terminal size={88} className="text-emerald-500 animate-pulse mb-6" />
+          <p className="text-emerald-400 font-mono text-base sm:text-lg tracking-widest text-center">{hackText}</p>
         </div>
       )}
 
       {!isAuthenticated ? (
-        <div className="min-h-[70vh] flex items-center justify-center">
-          <div className="w-full max-w-md bg-slate-900 rounded-[40px] p-10 text-center border border-white/5 shadow-3xl">
-            <Lock size={48} className="text-emerald-500 mx-auto mb-8" />
-            <h2 className="text-2xl font-black text-white mb-8 uppercase italic tracking-tighter">ADMIN TERMINAL ACCESS</h2>
-            <form onSubmit={handleLogin} className="space-y-6">
-              <input type="password" placeholder="Maxfiy kod..." className="w-full px-6 py-5 bg-white/5 border border-white/10 rounded-2xl text-white outline-none focus:border-emerald-500 text-center font-black tracking-widest" value={password} onChange={e => setPassword(e.target.value)} />
-              <button className="w-full py-5 bg-emerald-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl hover:bg-emerald-500 transition-all">Tizimga kirish</button>
-            </form>
-          </div>
+        <div className="min-h-[75vh] flex items-center justify-center px-2">
+          {!faceVerified ? (
+            <AdminFaceScanner onVerified={() => setFaceVerified(true)} />
+          ) : (
+            <div className="w-full max-w-md bg-[#050a0e] rounded-3xl p-6 sm:p-9 text-center border border-emerald-500/30 shadow-[0_0_50px_rgba(16,185,129,0.12)]">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-5 text-emerald-400">
+                <Lock size={28} />
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 font-mono-num text-[11px] mb-3">
+                <CheckCircle2 size={13} /> YUZ TASDIQLANDI
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-white mb-6 uppercase tracking-tight">
+                ADMIN TERMINAL ACCESS
+              </h2>
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Maxfiy kodni kiriting..."
+                    autoFocus
+                    className="w-full min-h-[52px] pl-5 pr-12 py-3.5 bg-white/5 border border-emerald-500/25 rounded-2xl text-white placeholder:text-slate-500 outline-none focus:border-emerald-500 text-center font-bold tracking-wider"
+                    value={password}
+                    onChange={e => {
+                      setPassword(e.target.value);
+                      setAuthError(null);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(v => !v)}
+                    aria-label="Kodni ko'rsatish"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-emerald-400"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+
+                {authError && (
+                  <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-mono-num">
+                    {authError}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full min-h-[50px] py-3.5 bg-emerald-600 text-white rounded-2xl font-bold text-sm uppercase tracking-wider shadow-xl hover:bg-emerald-500 transition-all"
+                >
+                  Tizimga kirish
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       ) : (
         <div className="max-w-6xl mx-auto">
-          <div className="mb-10 flex flex-col lg:flex-row justify-between items-center gap-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-emerald-600 text-white rounded-2xl shadow-xl"><LayoutDashboard /></div>
-              <h2 className="text-3xl font-black italic uppercase tracking-tighter">Boshqaruv <span className="text-emerald-600">Paneli</span></h2>
+          <div className="mb-6 md:mb-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 md:gap-6">
+            <div className="flex items-center justify-between w-full lg:w-auto gap-3.5">
+              <div className="flex items-center gap-3.5">
+                <div className="p-3 bg-emerald-600 text-white rounded-2xl shadow-lg"><LayoutDashboard size={22} /></div>
+                <h2 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tight text-slate-900 dark:text-white">Boshqaruv <span className="text-emerald-600">Paneli</span></h2>
+              </div>
+              {!confirmBiometricReset ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmBiometricReset(true);
+                    setBiometricNotice(null);
+                  }}
+                  className="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-rose-500/15 text-slate-700 dark:text-slate-200 hover:text-rose-500 text-[11px] font-bold flex items-center gap-1.5 transition-colors shrink-0"
+                  title="Saqlangan yuzni yangilash"
+                >
+                  <RefreshCw size={14} /> <span className="hidden sm:inline">Yuzni yangilash</span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await deleteDoc(doc(db, 'settings', 'admin_biometric'));
+                        setFaceVerified(false);
+                        setConfirmBiometricReset(false);
+                        setBiometricNotice("Saqlangan yuz o'chirildi. Keyingi kirishda yangi yuz saqlanadi.");
+                      } catch {
+                        setConfirmBiometricReset(false);
+                        setBiometricNotice("Yuzni o'chirishda xatolik yuz berdi.");
+                      }
+                    }}
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold"
+                  >
+                    Tasdiqlash
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmBiometricReset(false)}
+                    className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-[11px] font-bold"
+                  >
+                    Bekor
+                  </button>
+                </div>
+              )}
             </div>
-            <div className="flex flex-wrap justify-center gap-2 bg-white p-2.5 rounded-[32px] shadow-2xl border border-slate-50">
-               <AdminTab active={activeTab === 'news'} onClick={() => {resetForm(); setActiveTab('news');}} icon={<Newspaper size={18} />} label="Yangilik" />
-               <AdminTab active={activeTab === 'videos'} onClick={() => {resetForm(); setActiveTab('videos');}} icon={<Video size={18} />} label="Video" />
-               <AdminTab active={activeTab === 'library'} onClick={() => {resetForm(); setActiveTab('library');}} icon={<BookOpen size={18} />} label="Kutubxona" />
-               <AdminTab active={activeTab === 'games'} onClick={() => {resetForm(); setActiveTab('games');}} icon={<Gamepad2 size={18} />} label="O'yin" />
-               <AdminTab active={activeTab === 'contest'} onClick={() => setActiveTab('contest')} icon={<Trophy size={18} />} label="Tanlov" />
-               <AdminTab active={activeTab === 'red_book'} onClick={() => setActiveTab('red_book')} icon={<Book size={18} />} label="Qizil Kitob" />
-               <AdminTab active={activeTab === 'reserves'} onClick={() => {resetForm(); setActiveTab('reserves');}} icon={<MapPin size={18} />} label="Hudud" />
-               <AdminTab active={activeTab === 'monitoring'} onClick={() => {resetForm(); setActiveTab('monitoring');}} icon={<Camera size={18} />} label="Monitoring" badge={monitoringSnaps.length} />
+            {biometricNotice && (
+              <div className="w-full px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                {biometricNotice}
+              </div>
+            )}
+            <div className="w-full lg:w-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-white dark:bg-slate-900 p-2 rounded-2xl shadow-lg border border-slate-100 dark:border-white/10">
+               <AdminTab active={activeTab === 'news'} onClick={() => {resetForm(); setActiveTab('news');}} icon={<Newspaper size={16} />} label="Yangilik" />
+               <AdminTab active={activeTab === 'videos'} onClick={() => {resetForm(); setActiveTab('videos');}} icon={<Video size={16} />} label="Video" />
+               <AdminTab active={activeTab === 'library'} onClick={() => {resetForm(); setActiveTab('library');}} icon={<BookOpen size={16} />} label="Kutubxona" />
+               <AdminTab active={activeTab === 'games'} onClick={() => {resetForm(); setActiveTab('games');}} icon={<Gamepad2 size={16} />} label="O'yin" />
+               <AdminTab active={activeTab === 'contest'} onClick={() => setActiveTab('contest')} icon={<Trophy size={16} />} label="Tanlov" />
+               <AdminTab active={activeTab === 'red_book'} onClick={() => setActiveTab('red_book')} icon={<Book size={16} />} label="Qizil Kitob" />
+               <AdminTab active={activeTab === 'reserves'} onClick={() => setActiveTab('reserves')} icon={<MapPin size={16} />} label="Hudud" />
+               <AdminTab active={activeTab === 'monitoring'} onClick={() => {resetForm(); setActiveTab('monitoring');}} icon={<Camera size={16} />} label="Monitoring" badge={monitoringSnaps.length} />
             </div>
           </div>
 
-          <div className="bg-white rounded-[56px] p-8 md:p-12 shadow-3xl border border-slate-50 transition-all">
+          <div className="bg-white text-slate-900 rounded-3xl md:rounded-[44px] p-4 sm:p-8 md:p-10 shadow-2xl border border-slate-100 transition-all">
             {activeTab === 'contest' ? (
               <div className="space-y-12 animate-in slide-in-from-bottom-4">
                  <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-8 gap-6">
@@ -898,11 +997,19 @@ const AdminPanel: React.FC<AdminPanelProps> = ({ isAuthenticated, onAuthenticate
 };
 
 const AdminTab = ({ active, onClick, icon, label, badge }: any) => (
-  <button onClick={onClick} className={`flex items-center gap-2 px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all ${active ? 'bg-slate-900 text-white shadow-xl scale-105' : 'text-slate-400 hover:bg-slate-50'}`}>
-    {icon} 
-    <span className="hidden sm:inline">{label}</span>
+  <button
+    type="button"
+    onClick={onClick}
+    className={`min-h-[40px] flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap shrink-0 transition-all ${
+      active
+        ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-md'
+        : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'
+    }`}
+  >
+    {icon}
+    <span>{label}</span>
     {badge !== undefined && badge > 0 && (
-      <span className={`px-2 py-0.5 rounded-full text-[9px] font-black ${active ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700'}`}>
+      <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-emerald-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}>
         {badge}
       </span>
     )}

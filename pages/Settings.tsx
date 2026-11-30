@@ -1,12 +1,13 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Moon, Sun, User as UserIcon, Check, 
   ChevronRight, Sparkles, RefreshCw, 
   Palette, Camera, Layout, Send, Handshake, 
-  Database, Heart
+  Database, Heart, AtSign, Loader2
 } from 'lucide-react';
 import { User } from '../types';
+import { compressImage } from '../utils/imageCompressor';
 
 interface SettingsProps {
   darkMode: boolean;
@@ -30,15 +31,48 @@ const Settings: React.FC<SettingsProps> = ({ darkMode, setDarkMode, accentColor,
   const [activeTab, setActiveTab] = useState<'profile' | 'appearance' | 'collab' | 'system'>('profile');
   const [editName, setEditName] = useState(user?.name || '');
   const [isUpdating, setIsUpdating] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setEditName(user?.name || '');
+  }, [user?.name]);
 
   const handleProfileUpdate = () => {
-    if (!user || !editName.trim()) return;
+    if (!user) return;
+    const trimmed = editName.trim();
+    if (trimmed.length < 2) {
+      setStatusMessage({ type: 'error', text: "Ism kamida 2 ta harfdan iborat bo'lishi kerak." });
+      return;
+    }
     setIsUpdating(true);
+    setStatusMessage(null);
+    onUpdateProfile({ ...user, name: trimmed });
     setTimeout(() => {
-      onUpdateProfile({ ...user, name: editName });
       setIsUpdating(false);
-      alert("Muvaffaqiyatli saqlandi!");
-    }, 800);
+      setStatusMessage({ type: 'success', text: "Profil ma'lumotlari saqlandi!" });
+    }, 300);
+  };
+
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    setUploadingPhoto(true);
+    setStatusMessage(null);
+    try {
+      const compressed = await compressImage(file, 420, 420, 0.8, 140 * 1024);
+      onUpdateProfile({ ...user, avatar: compressed });
+      setStatusMessage({ type: 'success', text: "Galereyadan rasm yangilandi!" });
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : "Rasmni yuklab bo'lmadi",
+      });
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
   };
 
   const changeAvatar = (seed: string) => {
@@ -47,6 +81,7 @@ const Settings: React.FC<SettingsProps> = ({ darkMode, setDarkMode, accentColor,
       ...user, 
       avatar: `https://api.dicebear.com/7.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9` 
     });
+    setStatusMessage({ type: 'success', text: "Avatar yangilandi!" });
   };
 
   const openTelegram = () => {
@@ -54,19 +89,19 @@ const Settings: React.FC<SettingsProps> = ({ darkMode, setDarkMode, accentColor,
   };
 
   return (
-    <div className="max-w-5xl mx-auto pt-4 pb-20 animate-fade-in">
-      <div className="mb-12">
-        <h2 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter mb-4 italic uppercase">Sozlamalar</h2>
-        <p className="text-slate-500 dark:text-slate-400 font-medium italic">Ilovani o'zingizga moslashtiring.</p>
+    <div className="max-w-5xl mx-auto pt-2 pb-16 animate-fade-in">
+      <div className="mb-6 sm:mb-10">
+        <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-2 uppercase">Sozlamalar</h2>
+        <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium">Ilovani va profilingizni o'zingizga moslashtiring.</p>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-10">
+      <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
         {/* Sidebar Nav */}
-        <div className="lg:col-span-4 space-y-3">
-           <TabButton active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} icon={<UserIcon size={20} />} label="Profil" />
-           <TabButton active={activeTab === 'appearance'} onClick={() => setActiveTab('appearance')} icon={<Palette size={20} />} label="Ko'rinish" />
-           <TabButton active={activeTab === 'collab'} onClick={() => setActiveTab('collab')} icon={<Handshake size={20} />} label="Hamkorlik" />
-           <TabButton active={activeTab === 'system'} onClick={() => setActiveTab('system')} icon={<Database size={20} />} label="Tizim" />
+        <div className="lg:col-span-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-2.5 sm:gap-3">
+           <TabButton active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} icon={<UserIcon size={18} />} label="Profil" />
+           <TabButton active={activeTab === 'appearance'} onClick={() => setActiveTab('appearance')} icon={<Palette size={18} />} label="Ko'rinish" />
+           <TabButton active={activeTab === 'collab'} onClick={() => setActiveTab('collab')} icon={<Handshake size={18} />} label="Hamkorlik" />
+           <TabButton active={activeTab === 'system'} onClick={() => setActiveTab('system')} icon={<Database size={18} />} label="Tizim" />
            
            <div className="p-8 bg-emerald-500/5 rounded-[32px] border border-emerald-500/10 mt-8 hidden lg:block">
               <Sparkles className="text-emerald-500 mb-4" />
@@ -78,48 +113,123 @@ const Settings: React.FC<SettingsProps> = ({ darkMode, setDarkMode, accentColor,
 
         {/* Content Area */}
         <div className="lg:col-span-8">
-           <div className="bg-white dark:bg-slate-900 rounded-[56px] p-8 md:p-14 shadow-3xl border border-slate-50 dark:border-white/5 transition-all min-h-[500px]">
+           <div className="bg-white dark:bg-slate-900 rounded-[40px] md:rounded-[56px] p-6 md:p-12 shadow-3xl border border-slate-100 dark:border-white/5 transition-all min-h-[500px]">
               
               {activeTab === 'profile' && (
-                <div className="space-y-10 animate-in slide-in-from-right-4">
+                <div className="space-y-8 animate-in slide-in-from-right-4">
                    {!user ? (
                      <div className="text-center py-20">
-                        <UserIcon size={64} className="text-slate-100 mx-auto mb-6" />
+                        <UserIcon size={64} className="text-slate-200 dark:text-slate-700 mx-auto mb-6" />
                         <h4 className="text-2xl font-black text-slate-900 dark:text-white mb-6 uppercase italic">Profil yaratilmagan</h4>
-                        <button onClick={onLogin} className="px-12 py-5 bg-emerald-600 text-white rounded-[24px] font-black text-lg shadow-2xl">Hozir kirish</button>
+                        <button type="button" onClick={onLogin} className="min-h-[48px] px-10 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-base shadow-xl transition-all">
+                          Hozir kirish
+                        </button>
                      </div>
                    ) : (
                      <>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleGalleryUpload}
+                          className="hidden"
+                        />
+
                         <div className="flex flex-col items-center">
-                           <div className="relative group cursor-pointer">
-                              <img src={user.avatar} className="w-40 h-40 rounded-[48px] border-4 border-emerald-500 shadow-3xl object-cover" alt="Profile" />
-                              <div className="absolute inset-0 bg-black/40 rounded-[48px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
-                                 <Camera className="text-white" size={32} />
+                           <button
+                             type="button"
+                             onClick={() => fileInputRef.current?.click()}
+                             disabled={uploadingPhoto}
+                             className="relative group cursor-pointer rounded-[40px] focus:outline-none"
+                           >
+                              {uploadingPhoto ? (
+                                <div className="w-36 h-36 rounded-[40px] border-4 border-emerald-500 bg-slate-900/70 flex items-center justify-center">
+                                  <Loader2 className="animate-spin text-emerald-400" size={32} />
+                                </div>
+                              ) : (
+                                <img src={user.avatar} className="w-36 h-36 rounded-[40px] border-4 border-emerald-500 shadow-2xl object-cover" alt="Profile" />
+                              )}
+                              <div className="absolute inset-0 bg-black/45 rounded-[40px] opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
+                                 <Camera className="text-white" size={30} />
                               </div>
+                           </button>
+
+                           <h4 className="mt-6 text-2xl font-black text-slate-900 dark:text-white tracking-tight">{user.name}</h4>
+                           <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+                              {user.username && (
+                                <span className="px-3.5 py-1 bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold flex items-center gap-1">
+                                  <AtSign size={12} className="text-emerald-500" /> {user.username}
+                                </span>
+                              )}
+                              <span className="px-3.5 py-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl text-xs font-bold">
+                                {user.rank}
+                              </span>
                            </div>
-                           <h4 className="mt-8 text-2xl font-black text-slate-900 dark:text-white italic uppercase tracking-tighter">{user.name}</h4>
-                           <span className="px-4 py-1.5 bg-emerald-500/10 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest mt-2">{user.rank}</span>
+
+                           <button
+                             type="button"
+                             onClick={() => fileInputRef.current?.click()}
+                             disabled={uploadingPhoto}
+                             className="mt-5 min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-emerald-500/15 text-slate-800 dark:text-white text-xs sm:text-sm font-bold transition-colors"
+                           >
+                             <Camera size={16} className="text-emerald-500" />
+                             Galereyadan rasm tanlash
+                           </button>
                         </div>
 
-                        <div className="space-y-8 pt-10 border-t border-slate-50 dark:border-white/5">
-                           <div className="space-y-2">
-                              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block ml-4">Ism-familiyangiz</label>
-                              <input value={editName} onChange={e => setEditName(e.target.value)} className="w-full px-8 py-5 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-[28px] font-black text-lg text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
+                        <div className="space-y-6 pt-8 border-t border-slate-100 dark:border-white/10">
+                           {user.username && (
+                             <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-500 dark:text-slate-400 block ml-1">
+                                  Takrorlanmas username (o'zgarmas)
+                                </label>
+                                <div className="w-full min-h-[48px] px-4 py-3 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl font-semibold text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                                  <AtSign size={16} className="text-emerald-500" />
+                                  <span>{user.username}</span>
+                                </div>
+                             </div>
+                           )}
+
+                           <div className="space-y-1.5">
+                              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 block ml-1">Ism-familiyangiz</label>
+                              <input
+                                value={editName}
+                                onChange={e => {
+                                  setEditName(e.target.value);
+                                  setStatusMessage(null);
+                                }}
+                                className="w-full min-h-[48px] px-5 py-3 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl font-bold text-base text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                              />
                            </div>
 
-                           <div className="space-y-4">
-                              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block ml-4">Avatar tanlang</label>
-                              <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
+                           <div className="space-y-3">
+                              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 block ml-1">Yoki tayyor avatar tanlang</label>
+                              <div className="grid grid-cols-6 gap-2.5">
                                  {['Abbos', 'Felix', 'Aneka', 'Zoe', 'Max', 'Luna'].map(seed => (
-                                   <button key={seed} onClick={() => changeAvatar(seed)} className="aspect-square rounded-2xl overflow-hidden border-2 border-transparent hover:border-emerald-500 transition-all hover:scale-110 active:scale-95">
-                                      <img src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4`} className="w-full h-full object-cover" />
+                                   <button type="button" key={seed} onClick={() => changeAvatar(seed)} className="aspect-square rounded-xl overflow-hidden border-2 border-transparent hover:border-emerald-500 transition-all hover:scale-105 active:scale-95">
+                                      <img src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4`} alt={seed} className="w-full h-full object-cover" />
                                    </button>
                                  ))}
                               </div>
                            </div>
 
-                           <button onClick={handleProfileUpdate} disabled={isUpdating} className="w-full py-6 bg-emerald-600 text-white rounded-[28px] font-black text-xl shadow-3xl flex items-center justify-center gap-4 hover:bg-emerald-500 transition-all">
-                             {isUpdating ? <RefreshCw className="animate-spin" /> : <>SAQLASH <Check /></>}
+                           {statusMessage && (
+                             <div className={`p-3.5 rounded-xl text-xs sm:text-sm font-semibold ${
+                               statusMessage.type === 'success'
+                                 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                                 : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                             }`}>
+                               {statusMessage.text}
+                             </div>
+                           )}
+
+                           <button
+                             type="button"
+                             onClick={handleProfileUpdate}
+                             disabled={isUpdating || uploadingPhoto}
+                             className="w-full min-h-[52px] py-4 bg-emerald-600 text-white rounded-2xl font-bold text-base shadow-xl flex items-center justify-center gap-3 hover:bg-emerald-500 transition-all disabled:opacity-50"
+                           >
+                             {isUpdating ? <RefreshCw className="animate-spin" size={20} /> : <>Saqlash <Check size={20} /></>}
                            </button>
                         </div>
                      </>
@@ -141,7 +251,7 @@ const Settings: React.FC<SettingsProps> = ({ darkMode, setDarkMode, accentColor,
                       <h3 className="text-2xl font-black text-slate-900 dark:text-white italic uppercase tracking-tighter flex items-center gap-3"><Layout size={24} className="text-emerald-500" /> Aksent ranglar</h3>
                       <div className="flex flex-wrap gap-4">
                          {ACCENT_COLORS.map(c => (
-                           <button key={c.id} onClick={() => setAccentColor(c.id)} className={`flex items-center gap-3 px-6 py-3 rounded-full border-2 transition-all ${accentColor === c.id ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950' : 'border-slate-50 dark:border-white/5 text-slate-400'}`}>
+                           <button type="button" key={c.id} onClick={() => setAccentColor(c.id)} className={`flex items-center gap-3 px-6 py-3 rounded-full border-2 transition-all ${accentColor === c.id ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950' : 'border-slate-50 dark:border-white/5 text-slate-400'}`}>
                               <div className={`w-4 h-4 rounded-full ${c.color}`} />
                               <span className="text-[10px] font-black uppercase tracking-widest">{c.name}</span>
                            </button>
@@ -181,11 +291,11 @@ const Settings: React.FC<SettingsProps> = ({ darkMode, setDarkMode, accentColor,
                    </div>
 
                    <button 
+                     type="button"
                      onClick={openTelegram} 
-                     className="w-full py-7 bg-blue-600 text-white rounded-[32px] font-black text-xl shadow-2xl flex items-center justify-center gap-4 hover:bg-blue-500 hover:scale-[1.02] transition-all"
+                     className="w-full py-6 bg-blue-600 text-white rounded-3xl font-black text-xl shadow-2xl flex items-center justify-center gap-4 hover:bg-blue-500 transition-all"
                    >
-                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" fill="currentColor" />
-                     <Send size={28} /> @vsf911 BILAN BOG'LANISH
+                     <Send size={26} /> @vsf911 BILAN BOG'LANISH
                    </button>
                    <p className="text-center text-[10px] font-black text-slate-400 uppercase tracking-widest italic">
                      Javob berish vaqti: 24 soat ichida
@@ -218,19 +328,20 @@ const Settings: React.FC<SettingsProps> = ({ darkMode, setDarkMode, accentColor,
 };
 
 const TabButton = ({ active, onClick, icon, label }: any) => (
-  <button 
+  <button
+    type="button"
     onClick={onClick}
-    className={`w-full flex items-center justify-between p-6 rounded-[28px] font-black transition-all ${
-      active 
-      ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-2xl scale-[1.02]' 
-      : 'bg-white dark:bg-white/5 text-slate-500 border border-slate-50 dark:border-white/5 hover:bg-slate-50'
+    className={`w-full min-h-[48px] flex items-center justify-between px-4 py-3.5 sm:p-5 rounded-2xl font-bold transition-all ${
+      active
+      ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-lg'
+      : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10'
     }`}
   >
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
        {icon}
-       <span className="text-sm uppercase tracking-tight">{label}</span>
+       <span className="text-xs sm:text-sm uppercase tracking-tight truncate">{label}</span>
     </div>
-    <ChevronRight size={18} className={active ? 'opacity-100' : 'opacity-0'} />
+    <ChevronRight size={16} className={`hidden lg:block shrink-0 ${active ? 'opacity-100' : 'opacity-0'}`} />
   </button>
 );
 

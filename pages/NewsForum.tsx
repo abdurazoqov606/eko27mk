@@ -1,9 +1,8 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { db } from '../firebase';
 import { collection, onSnapshot, query, orderBy, updateDoc, doc, serverTimestamp, increment, addDoc } from 'firebase/firestore';
 import { ContestSubmission, ContestConfig, User } from '../types';
-import { Trophy, Rocket, Award, Camera, X, Heart, Search, Send, Loader2, Medal, ExternalLink } from 'lucide-react';
+import { Trophy, Award, Camera, X, Heart, Search, Send, Loader2, Medal, CheckCircle2, AlertCircle } from 'lucide-react';
 import { compressImage } from '../utils/imageCompressor';
 
 interface NewsForumProps {
@@ -16,7 +15,7 @@ const NewsForum: React.FC<NewsForumProps> = ({ user, onLogin, onLike }) => {
   const [submissions, setSubmissions] = useState<ContestSubmission[]>([]);
   const [config, setConfig] = useState<ContestConfig>({
     title: '27',
-    description: 'Hududni tozalang, "27" yozuvi bilan rasmga tushing va yuting!',
+    description: 'Hududni tozalang, "27" yozuvi bilan rasmga tushing va g‘olib bo‘ling!',
     prizes: [
       { rank: "1-o'rin", amount: "2 000 000", bonus: "Oltin mukofot" },
       { rank: "2-o'rin", amount: "700 000", bonus: "Kumush mukofot" },
@@ -26,9 +25,12 @@ const NewsForum: React.FC<NewsForumProps> = ({ user, onLogin, onLike }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [compressing, setCompressing] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [formData, setFormData] = useState({ fullName: '', phone: '' });
+  const [formData, setFormData] = useState({ fullName: user?.name || '', phone: '' });
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [modalError, setModalError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -44,11 +46,19 @@ const NewsForum: React.FC<NewsForumProps> = ({ user, onLogin, onLike }) => {
     return () => { unsubSub(); unsubConfig(); };
   }, []);
 
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   const handleLike = async (id: string) => {
     if (!user) { onLogin(); return; }
-    if (likedPosts.includes(id)) { alert("Siz ushbu ishtirokchiga ovoz bergansiz!"); return; }
-    
-    // Monitoring trigger
+    if (likedPosts.includes(id)) {
+      setToast({ type: 'error', text: "Siz ushbu ishtirokchiga ovoz bergansiz." });
+      return;
+    }
+
     if (onLike) onLike();
 
     try {
@@ -57,18 +67,24 @@ const NewsForum: React.FC<NewsForumProps> = ({ user, onLogin, onLike }) => {
       const updatedLikes = [...likedPosts, id];
       setLikedPosts(updatedLikes);
       localStorage.setItem('eko27_voted_ids', JSON.stringify(updatedLikes));
-    } catch (err) { alert("Xatolik yuz berdi."); }
+    } catch {
+      setToast({ type: 'error', text: "Ovoz berishda xatolik yuz berdi." });
+    }
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      try {
-        const compressed = await compressImage(file, 1080, 1080, 0.72, 500 * 1024);
-        setPreviewImage(compressed);
-      } catch (err: any) {
-        alert("Rasm yuklashda xatolik yuz berdi: " + (err?.message || "Qayta urinib ko'ring"));
-      }
+    if (!file) return;
+    setModalError(null);
+    setCompressing(true);
+    try {
+      const compressed = await compressImage(file, 1080, 1080, 0.72, 500 * 1024);
+      setPreviewImage(compressed);
+    } catch (err: any) {
+      setModalError("Rasm yuklashda xatolik: " + (err?.message || "Qayta urinib ko'ring"));
+    } finally {
+      setCompressing(false);
+      e.target.value = '';
     }
   };
 
@@ -77,112 +93,240 @@ const NewsForum: React.FC<NewsForumProps> = ({ user, onLogin, onLike }) => {
     if (!user) { onLogin(); return; }
     if (!previewImage || isSubmitting) return;
     setIsSubmitting(true);
+    setModalError(null);
     try {
       await addDoc(collection(db, "contest_submissions"), {
-        fullName: formData.fullName, phone: formData.phone, imageUrl: previewImage,
-        likes: 0, timestamp: serverTimestamp()
+        fullName: formData.fullName.trim(),
+        phone: formData.phone.trim(),
+        imageUrl: previewImage,
+        likes: 0,
+        timestamp: serverTimestamp()
       });
-      setShowJoinModal(false); setFormData({ fullName: '', phone: '' }); setPreviewImage(null);
-      alert("Arizangiz qabul qilindi!");
-    } catch (err) { alert("Xatolik!"); }
-    setIsSubmitting(false);
+      setShowJoinModal(false);
+      setFormData({ fullName: user?.name || '', phone: '' });
+      setPreviewImage(null);
+      setToast({ type: 'success', text: "Arizangiz muvaffaqiyatli qabul qilindi!" });
+    } catch {
+      setModalError("Yuborishda xatolik yuz berdi. Qayta urinib ko'ring.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const filteredSubmissions = submissions.filter(s => s.fullName.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filteredSubmissions = submissions.filter(s =>
+    s.fullName.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
-    <div className="animate-fade-in pb-20">
-      <div className="mb-16 text-center md:text-left">
-        <div className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-full text-[10px] font-black uppercase tracking-[0.4em] mb-8 shadow-2xl">
-          <Rocket size={16} className="text-emerald-500" /> TANLOV 2026
+    <div className="max-w-7xl mx-auto animate-fade-in pb-16">
+      {toast && (
+        <div
+          className={`mb-5 p-3.5 rounded-2xl border flex items-center gap-2.5 text-sm font-semibold ${
+            toast.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+          }`}
+        >
+          {toast.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+          <span>{toast.text}</span>
         </div>
-        <h2 className="text-4xl md:text-8xl font-black text-slate-900 tracking-tighter mb-6 italic uppercase leading-none">
-          TOZA HUDUD <span className="text-emerald-600">"{config.title}"</span>
+      )}
+
+      <div className="mb-8">
+        <h2 className="font-display text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-2">
+          Toza Hudud <span className="text-emerald-600">"{config.title}"</span>
         </h2>
-        <p className="text-slate-500 font-medium text-lg italic max-w-2xl leading-relaxed">{config.description}</p>
+        <p className="text-slate-500 dark:text-slate-400 font-medium text-sm sm:text-base max-w-2xl">
+          {config.description}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+      {/* Prizes */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         {(config.prizes || []).map((p, i) => (
-          <div key={i} className="bg-white dark:bg-slate-900 rounded-[40px] p-8 border border-slate-100 dark:border-white/5 shadow-xl flex items-center gap-6">
-            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg ${i === 0 ? 'bg-amber-500' : i === 1 ? 'bg-slate-400' : 'bg-orange-600'}`}>
-              {i === 0 ? <Trophy size={32} /> : i === 1 ? <Medal size={32} /> : <Award size={32} />}
+          <div
+            key={i}
+            className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-md flex items-center gap-4"
+          >
+            <div
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0 ${
+                i === 0 ? 'bg-amber-500' : i === 1 ? 'bg-slate-400' : 'bg-orange-600'
+              }`}
+            >
+              {i === 0 ? <Trophy size={24} /> : i === 1 ? <Medal size={24} /> : <Award size={24} />}
             </div>
-            <div>
-              <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{p.rank}</div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white leading-none">{p.amount} <span className="text-xs">sum</span></div>
-              <div className="text-[10px] font-bold text-emerald-600 uppercase mt-1">{p.bonus}</div>
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-slate-400">{p.rank}</div>
+              <div className="text-xl font-black text-slate-900 dark:text-white font-mono-num">
+                {p.amount} <span className="text-xs font-semibold">so'm</span>
+              </div>
+              <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{p.bonus}</div>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-col md:flex-row gap-6 mb-12 items-center justify-between">
-        <div className="relative w-full md:max-w-md">
-          <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-          <input type="text" placeholder="Qidiruv..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full pl-16 pr-8 py-5 bg-white dark:bg-slate-900 rounded-[32px] border border-slate-100 dark:border-white/5 shadow-sm font-bold outline-none" />
+      {/* Controls */}
+      <div className="flex flex-col sm:flex-row gap-3 mb-8 items-stretch sm:items-center justify-between">
+        <div className="relative flex-1 sm:max-w-md">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <input
+            type="text"
+            placeholder="Ishtirokchini qidirish..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full min-h-[48px] pl-11 pr-4 py-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+          />
         </div>
-        <button onClick={() => user ? setShowJoinModal(true) : onLogin()} className="w-full md:w-auto px-12 py-5 bg-emerald-600 text-white rounded-[32px] font-black text-lg shadow-3xl flex items-center justify-center gap-3">
-          Ishtirok etish <Camera size={24} />
+        <button
+          type="button"
+          onClick={() => (user ? setShowJoinModal(true) : onLogin())}
+          className="min-h-[48px] px-7 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2.5 transition-colors shrink-0"
+        >
+          <Camera size={18} />
+          Ishtirok etish
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-        {filteredSubmissions.map((sub, idx) => {
-          const hasVoted = likedPosts.includes(sub.id);
-          return (
-            <div key={sub.id} className="bg-white dark:bg-slate-900 rounded-[56px] overflow-hidden shadow-2xl border border-slate-50 dark:border-white/5 flex flex-col group">
-              <div className="h-80 relative overflow-hidden bg-slate-100">
-                <img src={sub.imageUrl} className="w-full h-full object-cover group-hover:scale-110 transition-all duration-1000" alt="" />
-                <div className="absolute top-6 left-6 px-5 py-2 bg-black/40 backdrop-blur-md rounded-full text-white text-[10px] font-black">#{idx + 1} REYTINGDA</div>
-              </div>
-              <div className="p-10 flex flex-col flex-grow">
-                <h4 className="text-2xl font-black text-slate-900 dark:text-white mb-2 truncate italic uppercase">{sub.fullName}</h4>
-                <div className="mt-auto flex items-center justify-between pt-6 border-t border-slate-100 dark:border-white/5">
-                  <div className="flex flex-col">
-                    <span className="text-3xl font-black text-emerald-600 leading-none">{sub.likes}</span>
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">OVOZLAR</span>
+      {/* Submissions Grid */}
+      {filteredSubmissions.length === 0 ? (
+        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-white/10">
+          <Trophy size={48} className="mx-auto text-slate-300 dark:text-slate-700 mb-3" />
+          <p className="text-slate-500 dark:text-slate-400 font-semibold text-sm">
+            Hozircha ishtirokchilar topilmadi
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {filteredSubmissions.map((sub, idx) => {
+            const hasVoted = likedPosts.includes(sub.id);
+            return (
+              <div
+                key={sub.id}
+                className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-lg border border-slate-100 dark:border-white/10 flex flex-col"
+              >
+                <div className="h-64 sm:h-72 relative overflow-hidden bg-slate-100 dark:bg-slate-800">
+                  <img src={sub.imageUrl} className="w-full h-full object-cover" alt={sub.fullName} loading="lazy" />
+                  <div className="absolute top-3 left-3 px-3 py-1 bg-slate-950/70 backdrop-blur-md rounded-lg text-white text-xs font-bold font-mono-num">
+                    #{idx + 1} o'rin
                   </div>
-                  <button onClick={() => handleLike(sub.id)} className={`w-16 h-16 rounded-[24px] flex items-center justify-center transition-all ${hasVoted ? 'bg-rose-500 text-white shadow-lg' : 'bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white'}`}>
-                    <Heart size={32} fill={hasVoted ? "currentColor" : "none"} />
-                  </button>
+                </div>
+                <div className="p-5 flex flex-col flex-grow">
+                  <h4 className="text-lg font-black text-slate-900 dark:text-white mb-3 truncate">
+                    {sub.fullName}
+                  </h4>
+                  <div className="mt-auto flex items-center justify-between pt-3 border-t border-slate-100 dark:border-white/10">
+                    <div>
+                      <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono-num leading-none block">
+                        {sub.likes}
+                      </span>
+                      <span className="text-[11px] font-bold text-slate-400">ovoz</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleLike(sub.id)}
+                      aria-label="Ovoz berish"
+                      className={`min-w-[52px] min-h-[48px] px-4 rounded-2xl flex items-center justify-center gap-2 font-bold text-xs transition-all ${
+                        hasVoted
+                          ? 'bg-rose-500 text-white shadow-md'
+                          : 'bg-rose-50 dark:bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white'
+                      }`}
+                    >
+                      <Heart size={20} fill={hasVoted ? "currentColor" : "none"} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
+      {/* Join Modal */}
       {showJoinModal && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-6">
-          <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-xl" onClick={() => setShowJoinModal(false)} />
-          <div className="relative bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[64px] shadow-3xl p-10 md:p-14 border-t-[12px] border-emerald-600">
-            <div className="flex justify-between items-center mb-10">
-              <h3 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter italic uppercase">Ishtirokchi Arizasi</h3>
-              <button onClick={() => setShowJoinModal(false)} className="p-3 bg-slate-100 dark:bg-white/10 rounded-full dark:text-white"><X size={24} /></button>
+        <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center sm:p-4">
+          <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-md" onClick={() => setShowJoinModal(false)} />
+          <div className="relative bg-white dark:bg-[#0b1218] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-white/10 overflow-y-auto max-h-[92svh] no-scrollbar">
+            <div className="sticky top-0 z-10 bg-white/95 dark:bg-[#0b1218]/95 backdrop-blur-md px-5 sm:px-7 py-4 border-b border-slate-100 dark:border-white/10 flex justify-between items-center">
+              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                Tanlovga ariza
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowJoinModal(false)}
+                aria-label="Yopish"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300"
+              >
+                <X size={20} />
+              </button>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-8">
-              <div className="grid md:grid-cols-2 gap-8">
-                <div className="space-y-6">
-                  <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase block ml-2 mb-2">Ism-familiyangiz</label>
-                    <input required type="text" placeholder="F.I.SH..." value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} className="w-full px-6 py-4 bg-slate-50 rounded-2xl font-bold outline-none" />
+
+            <form onSubmit={handleSubmit} className="p-5 sm:p-7 space-y-5">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={compressing}
+                className={`w-full border-2 border-dashed rounded-2xl flex flex-col items-center justify-center cursor-pointer h-48 relative overflow-hidden ${
+                  previewImage
+                    ? 'border-emerald-500 bg-emerald-50/20'
+                    : 'border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5'
+                }`}
+              >
+                {compressing ? (
+                  <Loader2 size={30} className="animate-spin text-emerald-500" />
+                ) : previewImage ? (
+                  <img src={previewImage} className="w-full h-full object-cover" alt="Preview" />
+                ) : (
+                  <div className="text-center p-4">
+                    <Camera className="mx-auto text-emerald-500 mb-2" size={34} />
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      Galereyadan rasm yuklash
+                    </p>
                   </div>
-                  <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase block ml-2 mb-2">Telefon raqamingiz</label>
-                    <input required type="tel" placeholder="+998" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full px-6 py-4 bg-slate-50 rounded-2xl font-bold outline-none" />
-                  </div>
-                </div>
-                <div className="flex flex-col gap-3">
-                  <div onClick={() => fileInputRef.current?.click()} className={`border-4 border-dashed rounded-[40px] flex flex-col items-center justify-center cursor-pointer h-full min-h-[220px] relative overflow-hidden ${previewImage ? 'border-emerald-500 bg-emerald-50' : 'border-slate-100 dark:border-white/10 bg-slate-50'}`}>
-                    {previewImage ? <img src={previewImage} className="w-full h-full object-cover rounded-[36px]" alt="" /> : <div className="text-center p-6"><Camera className="mx-auto text-emerald-500 mb-3" size={40} /><p className="text-[10px] font-black uppercase text-slate-400">Rasm yuklang</p></div>}
-                    <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
-                  </div>
-                  <a href="https://mgkbares.vercel.app/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 py-3 px-4 bg-blue-50 text-blue-600 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-blue-100"><ExternalLink size={14} /> Rasm hajmi kattami?</a>
-                </div>
+                )}
+                <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+              </button>
+
+              <div>
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">
+                  Ism-familiyangiz
+                </label>
+                <input
+                  required
+                  type="text"
+                  placeholder="F.I.SH"
+                  value={formData.fullName}
+                  onChange={e => setFormData({ ...formData, fullName: e.target.value })}
+                  className="w-full min-h-[46px] px-4 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                />
               </div>
-              <button disabled={isSubmitting || !previewImage} className="w-full py-6 bg-emerald-600 text-white rounded-[32px] font-black text-xl shadow-2xl flex items-center justify-center gap-4">
-                {isSubmitting ? <Loader2 className="animate-spin" /> : <>Arizani Yuborish <Send size={24} /></>}
+
+              <div>
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">
+                  Telefon raqamingiz
+                </label>
+                <input
+                  required
+                  type="tel"
+                  placeholder="+998 90 123 45 67"
+                  value={formData.phone}
+                  onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                  className="w-full min-h-[46px] px-4 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              {modalError && (
+                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-semibold">
+                  {modalError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSubmitting || compressing || !previewImage}
+                className="w-full min-h-[50px] py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-base shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <>Arizani yuborish <Send size={18} /></>}
               </button>
             </form>
           </div>
@@ -193,3 +337,4 @@ const NewsForum: React.FC<NewsForumProps> = ({ user, onLogin, onLike }) => {
 };
 
 export default NewsForum;
+

@@ -1,7 +1,6 @@
-
 import React, { useState } from 'react';
 import { EcoArticle } from '../types';
-import { BookOpen, Calendar, ArrowRight, Globe, Info, X, Search, Bookmark } from 'lucide-react';
+import { BookOpen, Calendar, ArrowRight, Globe, Info, X, Search } from 'lucide-react';
 
 interface EcoInfoProps {
   articles: EcoArticle[];
@@ -11,30 +10,33 @@ const EcoInfo: React.FC<EcoInfoProps> = ({ articles }) => {
   const [selectedArticle, setSelectedArticle] = useState<EcoArticle | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredArticles = articles.filter(a => 
-    a.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+  const filteredArticles = articles.filter(a =>
+    a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     a.excerpt.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
-    <div className="pt-4 pb-20 animate-fade-in">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="mb-20">
-          <div className="inline-flex items-center gap-2 px-6 py-3 bg-blue-100 text-blue-700 rounded-full text-[10px] font-black uppercase tracking-[0.4em] mb-8 shadow-sm">
-            <BookOpen size={16} /> BILIMLAR XAZINASI
+    <div className="pt-2 pb-16 animate-fade-in">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-8 sm:mb-12">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 rounded-xl text-[11px] font-bold uppercase tracking-wider mb-4">
+            <BookOpen size={14} /> Bilimlar xazinasi
           </div>
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-10">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5">
             <div>
-              <h2 className="text-6xl md:text-8xl font-black text-slate-900 tracking-tighter mb-6 italic leading-none">Eko <span className="text-blue-600">Kutubxona</span></h2>
-              <p className="text-xl text-slate-500 font-medium italic">Tabiatni asrash bo'yicha eng muhim qo'llanmalar to'plami.</p>
+              <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight mb-2 leading-tight">
+                Eko <span className="text-blue-600 dark:text-blue-400">Kutubxona</span>
+              </h2>
+              <p className="text-sm sm:text-lg text-slate-500 dark:text-slate-400 font-medium">
+                Tabiatni asrash bo'yicha eng muhim qo'llanmalar to'plami.
+              </p>
             </div>
-            <div className="relative w-full lg:max-w-md">
-              <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-              <input 
-                type="text" 
-                placeholder="Mavzu qidirish..." 
-                className="w-full pl-16 pr-8 py-5 bg-white rounded-[32px] border border-slate-100 shadow-xl font-bold text-slate-800 outline-none focus:border-blue-500"
+            <div className="relative w-full lg:max-w-sm">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+              <input
+                type="text"
+                placeholder="Mavzu qidirish..."
+                className="w-full min-h-[48px] pl-11 pr-4 py-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm font-semibold text-sm text-slate-800 dark:text-white placeholder:text-slate-400 outline-none focus:border-blue-500"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
               />
@@ -43,56 +45,67 @@ const EcoInfo: React.FC<EcoInfoProps> = ({ articles }) => {
         </div>
 
         {filteredArticles.length === 0 ? (
-          <div className="text-center py-32 bg-white rounded-[64px] border-2 border-dashed border-slate-100">
-             <BookOpen size={80} className="mx-auto text-slate-100 mb-6" />
-             <p className="text-slate-400 font-black uppercase tracking-widest">Ma'lumot topilmadi</p>
+          <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-white/10">
+            <BookOpen size={52} className="mx-auto text-slate-300 dark:text-slate-700 mb-4" />
+            <p className="text-slate-500 dark:text-slate-400 font-bold uppercase text-xs tracking-wider">Ma'lumot topilmadi</p>
           </div>
         ) : (
-          <div className="grid lg:grid-cols-3 gap-10">
-            <div className="lg:col-span-2 space-y-10">
+          <div className="grid lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="lg:col-span-2 space-y-5 sm:space-y-6">
               {filteredArticles.map((article) => (
-                <div 
-                  key={article.id} 
-                  className="bg-white rounded-[56px] overflow-hidden border border-slate-50 shadow-2xl hover:shadow-blue-100 transition-all group flex flex-col md:flex-row h-full md:h-80"
+                <div
+                  key={article.id}
+                  onClick={() => setSelectedArticle(article)}
+                  className="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-white/10 shadow-md hover:shadow-xl transition-all group flex flex-col sm:flex-row cursor-pointer"
                 >
-                  <div className="md:w-1/3 h-64 md:h-auto overflow-hidden relative">
-                    <img src={article.image} alt={article.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
-                    <button className="absolute top-6 left-6 p-3 bg-white/90 backdrop-blur rounded-full text-blue-600 opacity-0 group-hover:opacity-100 transition-all">
-                      <Bookmark size={18} />
-                    </button>
+                  <div className="sm:w-1/3 h-48 sm:h-auto overflow-hidden relative bg-slate-100 dark:bg-slate-800 shrink-0">
+                    <img
+                      src={article.image}
+                      alt={article.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
-                  <div className="p-10 md:w-2/3 flex flex-col justify-between">
+                  <div className="p-5 sm:p-7 sm:w-2/3 flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center gap-4 mb-4">
-                        <span className="px-4 py-1.5 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest">{article.category}</span>
-                        <span className="flex items-center gap-1 text-slate-400 text-xs font-bold"><Calendar size={14} /> {article.date || 'Nashr'}</span>
+                      <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                        <span className="px-3 py-1 bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 rounded-lg text-[11px] font-bold uppercase tracking-wider">
+                          {article.category}
+                        </span>
+                        <span className="flex items-center gap-1 text-slate-400 text-xs font-semibold">
+                          <Calendar size={13} /> {article.date || 'Nashr'}
+                        </span>
                       </div>
-                      <h3 className="text-2xl font-black text-slate-900 mb-4 leading-tight group-hover:text-blue-600 transition-colors italic">{article.title}</h3>
-                      <p className="text-slate-500 mb-6 leading-relaxed font-medium line-clamp-2">{article.excerpt}</p>
+                      <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mb-2 leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                        {article.title}
+                      </h3>
+                      <p className="text-slate-600 dark:text-slate-400 text-sm mb-4 leading-relaxed font-medium line-clamp-2">
+                        {article.excerpt}
+                      </p>
                     </div>
-                    <button 
-                      onClick={() => setSelectedArticle(article)}
-                      className="flex items-center gap-3 text-blue-600 font-black hover:gap-6 transition-all uppercase text-[10px] tracking-widest"
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setSelectedArticle(article); }}
+                      className="min-h-[44px] flex items-center gap-2 text-blue-600 dark:text-blue-400 font-bold group-hover:gap-3.5 transition-all uppercase text-xs tracking-wider self-start"
                     >
-                      Batafsil ma'lumot <ArrowRight size={18} />
+                      Batafsil ma'lumot <ArrowRight size={16} />
                     </button>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-8">
-              <div className="p-10 bg-slate-950 text-white rounded-[56px] shadow-3xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform">
-                  <Globe size={180} strokeWidth={0.5} />
+            <div>
+              <div className="p-6 sm:p-8 bg-slate-900 text-white rounded-3xl shadow-xl border border-white/10 relative overflow-hidden">
+                <div className="absolute -top-4 -right-4 opacity-10 pointer-events-none">
+                  <Globe size={140} strokeWidth={0.75} />
                 </div>
-                <h4 className="text-2xl font-black mb-10 relative z-10 flex items-center gap-3 italic">
-                  <Info size={24} className="text-blue-500" /> Qisqa Faktlar
+                <h4 className="text-xl font-black mb-6 relative z-10 flex items-center gap-2.5">
+                  <Info size={20} className="text-blue-400" /> Qisqa Faktlar
                 </h4>
-                <div className="space-y-8 relative z-10">
-                  <FactCard title="Daraxtlar" text="Bitta katta daraxt yiliga 22 kg karbonat angidridni yuta oladi." color="border-emerald-500" />
-                  <FactCard title="Suv" text="Dunyo suvining faqat 2.5% qismi ichishga yaroqli chuchuk suvdir." color="border-blue-500" />
-                  <FactCard title="Plastik" text="Har yili okeanlarga 8 million tonna plastik chiqindi tushadi." color="border-rose-500" />
+                <div className="space-y-4 relative z-10">
+                  <FactCard title="Daraxtlar" text="Bitta katta daraxt yiliga 22 kg karbonat angidridni yuta oladi." tone="text-emerald-400" />
+                  <FactCard title="Suv" text="Dunyo suvining faqat 2.5% qismi ichishga yaroqli chuchuk suvdir." tone="text-blue-400" />
+                  <FactCard title="Plastik" text="Har yili okeanlarga 8 million tonna plastik chiqindi tushadi." tone="text-rose-400" />
                 </div>
               </div>
             </div>
@@ -102,26 +115,39 @@ const EcoInfo: React.FC<EcoInfoProps> = ({ articles }) => {
 
       {/* Batafsil Modal */}
       {selectedArticle && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 md:p-10">
-          <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-xl" onClick={() => setSelectedArticle(null)} />
-          <div className="relative bg-white w-full max-w-4xl max-h-full overflow-y-auto no-scrollbar rounded-[64px] shadow-3xl animate-in zoom-in">
-             <button onClick={() => setSelectedArticle(null)} className="absolute top-8 right-8 z-50 p-4 bg-white/80 backdrop-blur rounded-full shadow-xl"><X /></button>
-             
-             <div className="h-[400px] w-full relative">
-                <img src={selectedArticle.image} className="w-full h-full object-cover" alt="" />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
-             </div>
-             
-             <div className="p-10 md:p-20 -mt-20 relative z-10">
-                <div className="flex items-center gap-4 mb-8">
-                  <span className="px-5 py-2 bg-blue-600 text-white rounded-full font-black text-xs uppercase tracking-widest">{selectedArticle.category}</span>
-                  <span className="text-slate-400 font-bold flex items-center gap-2"><Calendar size={18} /> {selectedArticle.date}</span>
-                </div>
-                <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-10 tracking-tighter italic leading-none">{selectedArticle.title}</h2>
-                <div className="prose prose-xl max-w-none text-slate-600 font-medium leading-relaxed whitespace-pre-wrap">
-                   {selectedArticle.content || selectedArticle.excerpt}
-                </div>
-             </div>
+        <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center sm:p-6">
+          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md" onClick={() => setSelectedArticle(null)} />
+          <div className="relative bg-white dark:bg-slate-900 w-full max-w-3xl max-h-[92svh] overflow-y-auto no-scrollbar rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setSelectedArticle(null)}
+              aria-label="Yopish"
+              className="absolute top-4 right-4 z-50 min-w-[44px] min-h-[44px] flex items-center justify-center bg-white/90 dark:bg-slate-900/90 text-slate-900 dark:text-white backdrop-blur rounded-full shadow-lg"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="h-56 sm:h-80 w-full relative bg-slate-100 dark:bg-slate-800">
+              <img src={selectedArticle.image} className="w-full h-full object-cover" alt={selectedArticle.title} />
+              <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-slate-900 via-transparent to-transparent" />
+            </div>
+
+            <div className="p-6 sm:p-10 -mt-10 relative z-10">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <span className="px-3.5 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-xs uppercase tracking-wider">
+                  {selectedArticle.category}
+                </span>
+                <span className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                  <Calendar size={15} /> {selectedArticle.date}
+                </span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white mb-5 tracking-tight leading-tight">
+                {selectedArticle.title}
+              </h2>
+              <div className="text-slate-600 dark:text-slate-300 font-medium text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
+                {selectedArticle.content || selectedArticle.excerpt}
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -129,10 +155,10 @@ const EcoInfo: React.FC<EcoInfoProps> = ({ articles }) => {
   );
 };
 
-const FactCard = ({ title, text, color }: any) => (
-  <div className={`border-l-4 ${color} pl-6`}>
-    <p className="text-xs font-black uppercase text-slate-400 tracking-widest mb-1">{title}</p>
-    <p className="text-sm font-bold text-slate-300 italic">{text}</p>
+const FactCard = ({ title, text, tone }: { title: string; text: string; tone: string }) => (
+  <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
+    <p className={`text-xs font-black uppercase tracking-wider mb-1 ${tone}`}>{title}</p>
+    <p className="text-sm font-medium text-slate-300 leading-relaxed">{text}</p>
   </div>
 );
 

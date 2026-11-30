@@ -39,6 +39,8 @@ export interface NatureReserve {
 export interface User {
   id: string;
   name: string;
+  username?: string;
+  usernameLower?: string;
   email: string;
   avatar: string;
   points: number;

@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect } from 'react';
 import { db } from '../firebase';
 import { collection, addDoc, onSnapshot, query, where, serverTimestamp } from 'firebase/firestore';
-import { Newspaper, Calendar, ArrowRight, Share2, Award, X, MessageSquare, ExternalLink, Send, Loader2, User as UserIcon } from 'lucide-react';
+import { Newspaper, Calendar, ArrowRight, Share2, X, MessageSquare, ExternalLink, Send, Loader2 } from 'lucide-react';
 import { EcoArticle, NewsComment, User } from '../types';
 
 interface NewsProps {
@@ -15,27 +14,25 @@ const News: React.FC<NewsProps> = ({ articles, user }) => {
   const [comments, setComments] = useState<NewsComment[]>([]);
   const [commentText, setCommentText] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [commentError, setCommentError] = useState<string | null>(null);
 
-  // Real-time comments listener
   useEffect(() => {
     if (!selectedArticle) {
       setComments([]);
       return;
     }
 
-    // orderBy olib tashlandi (Index xatosini oldini olish uchun)
     const q = query(
       collection(db, "news_comments"),
       where("newsId", "==", selectedArticle.id)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const fetchedComments = snapshot.docs.map(doc => ({ 
-        id: doc.id, 
-        ...doc.data() 
+      const fetchedComments = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
       } as NewsComment));
-      
-      // Frontendda vaqt bo'yicha saralash
+
       fetchedComments.sort((a, b) => {
         const timeA = a.timestamp?.toMillis ? a.timestamp.toMillis() : Date.now();
         const timeB = b.timestamp?.toMillis ? b.timestamp.toMillis() : Date.now();
@@ -51,8 +48,8 @@ const News: React.FC<NewsProps> = ({ articles, user }) => {
   }, [selectedArticle]);
 
   const handleShare = (article: EcoArticle) => {
-    const text = encodeURIComponent(`EKO 27 yangiligi: ${article.title}\n\nBatafsil: https://eko27mk.vercel.app/`);
-    window.open(`https://t.me/share/url?url=https://eko27mk.vercel.app/&text=${text}`, '_blank');
+    const text = encodeURIComponent(`EKO 27 yangiligi: ${article.title}`);
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   const handlePostComment = async (e: React.FormEvent) => {
@@ -60,9 +57,10 @@ const News: React.FC<NewsProps> = ({ articles, user }) => {
     if (!commentText.trim() || !selectedArticle || isSending) return;
 
     setIsSending(true);
+    setCommentError(null);
     try {
       const userName = user ? user.name : "Mehmon";
-      const userAvatar = user ? user.avatar : `https://api.dicebear.com/7.x/adventurer/svg?seed=Guest${Math.floor(Math.random() * 1000)}&backgroundColor=b6e3f4`;
+      const userAvatar = user ? user.avatar : `https://api.dicebear.com/7.x/adventurer/svg?seed=Guest&backgroundColor=b6e3f4`;
 
       await addDoc(collection(db, "news_comments"), {
         newsId: selectedArticle.id,
@@ -74,159 +72,203 @@ const News: React.FC<NewsProps> = ({ articles, user }) => {
       setCommentText('');
     } catch (err: any) {
       console.error("Comment error:", err?.message || String(err));
-      alert("Xatolik yuz berdi.");
+      setCommentError("Fikr yuborishda xatolik yuz berdi.");
     } finally {
       setIsSending(false);
     }
   };
 
   return (
-    <div className="pt-2 pb-20 animate-fade-in">
-      <div className="max-w-7xl mx-auto">
-        
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-black uppercase tracking-widest mb-4">
-              <Newspaper size={14} /> JAMIYAT VA TABIAT
-            </div>
-            <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-4 tracking-tighter">Ekologik Yangiliklar</h2>
-            <p className="text-xl text-slate-500 font-medium italic">Tayloq tumanining eng dolzarb eko-voqealari.</p>
-          </div>
-        </div>
+    <div className="max-w-7xl mx-auto pb-16 animate-fade-in">
+      <div className="mb-8 sm:mb-12">
+        <h2 className="font-display text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">
+          Ekologik Yangiliklar
+        </h2>
+        <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium">
+          Tabiat va ekologiya sohasidagi eng muhim voqealar va tashabbuslar.
+        </p>
+      </div>
 
-        {articles.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-[60px] border-2 border-dashed border-slate-100">
-            <Newspaper size={64} className="mx-auto text-slate-200 mb-6" />
-            <p className="text-slate-400 font-black uppercase tracking-widest">Hozircha yangiliklar yo'q</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-            {articles.map((art, idx) => (
-              <div 
-                key={art.id} 
-                className={`group relative bg-white rounded-[56px] overflow-hidden shadow-2xl border border-slate-50 flex flex-col ${idx === 0 ? 'lg:col-span-2 lg:flex-row' : ''}`}
-              >
-                <div className={`${idx === 0 ? 'lg:w-1/2 h-80 lg:h-auto' : 'h-72'} overflow-hidden relative`}>
-                  <img src={art.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" alt={art.title} />
-                  <div className="absolute top-6 left-6 px-4 py-2 bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest rounded-full">
-                    {art.category}
-                  </div>
-                </div>
-                
-                <div className={`p-10 flex flex-col justify-between ${idx === 0 ? 'lg:w-1/2' : ''}`}>
-                  <div>
-                    <div className="flex items-center gap-2 text-slate-400 text-[10px] font-black uppercase tracking-widest mb-4">
-                      <Calendar size={14} /> {art.date || 'Bugun'}
-                    </div>
-                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 mb-6 leading-tight italic">{art.title}</h3>
-                    <p className="text-slate-500 font-medium mb-8 line-clamp-3">{art.excerpt}</p>
-                  </div>
-                  
-                  <div className="flex items-center justify-between pt-6 border-t border-slate-50">
-                    <button 
-                      onClick={() => setSelectedArticle(art)}
-                      className="flex items-center gap-2 text-emerald-600 font-black uppercase text-xs tracking-widest hover:gap-4 transition-all"
-                    >
-                      To'liq o'qish <ArrowRight size={18} />
-                    </button>
-                    <button onClick={() => handleShare(art)} className="p-3 bg-slate-50 rounded-2xl text-slate-400 hover:text-blue-500 transition-colors">
-                      <Share2 size={20} />
-                    </button>
-                  </div>
+      {articles.length === 0 ? (
+        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-white/10">
+          <Newspaper size={52} className="mx-auto text-slate-300 dark:text-slate-700 mb-4" />
+          <p className="text-slate-500 dark:text-slate-400 font-bold text-sm">Hozircha yangiliklar yo'q</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+          {articles.map((art, idx) => (
+            <article
+              key={art.id}
+              className={`group bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-lg border border-slate-100 dark:border-white/10 flex flex-col ${
+                idx === 0 ? 'lg:col-span-2 lg:flex-row' : ''
+              }`}
+            >
+              <div className={`${idx === 0 ? 'lg:w-1/2 h-56 sm:h-72 lg:h-auto' : 'h-56'} overflow-hidden relative bg-slate-100 dark:bg-slate-800`}>
+                <img
+                  src={art.image}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  alt={art.title}
+                  loading="lazy"
+                />
+                <div className="absolute top-3 left-3 px-3 py-1 bg-emerald-600 text-white text-xs font-bold rounded-lg">
+                  {art.category}
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+
+              <div className={`p-5 sm:p-8 flex flex-col justify-between ${idx === 0 ? 'lg:w-1/2' : ''}`}>
+                <div>
+                  <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-2.5">
+                    <Calendar size={14} /> {art.date || 'Bugun'}
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-3 leading-snug">
+                    {art.title}
+                  </h3>
+                  <p className="text-slate-600 dark:text-slate-400 text-sm mb-5 line-clamp-3 leading-relaxed">
+                    {art.excerpt}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArticle(art)}
+                    className="min-h-[44px] inline-flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-xs sm:text-sm hover:gap-3 transition-all"
+                  >
+                    To'liq o'qish <ArrowRight size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleShare(art)}
+                    aria-label="Ulashish"
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-slate-100 dark:bg-white/5 rounded-xl text-slate-500 dark:text-slate-300 hover:text-emerald-500 transition-colors"
+                  >
+                    <Share2 size={18} />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
 
       {/* Batafsil Modal + Comments */}
       {selectedArticle && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 md:p-10">
-          <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-xl" onClick={() => setSelectedArticle(null)} />
-          <div className="relative bg-white w-full max-w-4xl max-h-full overflow-y-auto no-scrollbar rounded-[64px] shadow-3xl animate-in zoom-in">
-             <button onClick={() => setSelectedArticle(null)} className="absolute top-8 right-8 z-[160] p-4 bg-white/80 backdrop-blur rounded-full shadow-xl hover:bg-rose-500 hover:text-white transition-all"><X /></button>
-             
-             <div className="h-[400px] w-full relative">
-                <img src={selectedArticle.image} className="w-full h-full object-cover" alt="" />
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
-             </div>
-             
-             <div className="p-10 md:p-20 -mt-20 relative z-10 bg-white rounded-t-[60px]">
-                <div className="flex items-center gap-4 mb-8">
-                  <span className="px-5 py-2 bg-emerald-600 text-white rounded-full font-black text-xs uppercase tracking-widest">{selectedArticle.category}</span>
-                  <span className="text-slate-400 font-bold flex items-center gap-2"><Calendar size={18} /> {selectedArticle.date}</span>
+        <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center sm:p-6">
+          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md" onClick={() => setSelectedArticle(null)} />
+          <div className="relative bg-white dark:bg-[#0b1218] w-full max-w-3xl max-h-[92svh] overflow-y-auto no-scrollbar rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setSelectedArticle(null)}
+              aria-label="Yopish"
+              className="fixed sm:absolute top-4 right-4 z-[160] min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-slate-950/70 text-white backdrop-blur-md rounded-full hover:bg-rose-500 transition-colors"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="h-56 sm:h-80 w-full relative bg-slate-900">
+              <img src={selectedArticle.image} className="w-full h-full object-cover" alt={selectedArticle.title} />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+            </div>
+
+            <div className="p-5 sm:p-10 relative z-10">
+              <div className="flex flex-wrap items-center gap-3 mb-4 text-xs font-semibold">
+                <span className="px-3 py-1 bg-emerald-600 text-white rounded-lg">{selectedArticle.category}</span>
+                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <Calendar size={14} /> {selectedArticle.date}
+                </span>
+              </div>
+
+              <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white mb-5 leading-tight">
+                {selectedArticle.title}
+              </h2>
+
+              <div className="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed whitespace-pre-wrap mb-8">
+                {selectedArticle.content || selectedArticle.excerpt}
+              </div>
+
+              {selectedArticle.link && (
+                <a
+                  href={selectedArticle.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mb-10 min-h-[44px] inline-flex items-center gap-2 px-6 py-3 bg-slate-900 dark:bg-emerald-600 text-white rounded-xl font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
+                >
+                  Tashqi manba <ExternalLink size={16} />
+                </a>
+              )}
+
+              {/* COMMENTS SECTION */}
+              <div className="pt-8 border-t border-slate-100 dark:border-white/10">
+                <div className="flex items-center gap-2.5 mb-5">
+                  <MessageSquare size={20} className="text-emerald-500" />
+                  <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
+                    Fikrlar ({comments.length})
+                  </h3>
                 </div>
-                <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-10 tracking-tighter italic leading-none">{selectedArticle.title}</h2>
-                <div className="prose prose-xl max-w-none text-slate-600 font-medium leading-relaxed whitespace-pre-wrap mb-20">
-                   {selectedArticle.content || selectedArticle.excerpt}
-                </div>
-                
-                {selectedArticle.link && (
-                  <a href={selectedArticle.link} target="_blank" className="mb-20 inline-flex items-center gap-3 px-10 py-5 bg-slate-900 text-white rounded-3xl font-black uppercase text-xs tracking-widest shadow-2xl hover:bg-emerald-600 transition-all">
-                    Tashqi manba <ExternalLink size={18} />
-                  </a>
+
+                <form onSubmit={handlePostComment} className="mb-6 flex items-center gap-2.5">
+                  <img
+                    src={user?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=Guest&backgroundColor=b6e3f4`}
+                    className="w-10 h-10 rounded-xl object-cover shrink-0 bg-slate-100"
+                    alt="Avatar"
+                  />
+                  <div className="flex-grow relative">
+                    <input
+                      type="text"
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      placeholder="Fikringizni yozing..."
+                      className="w-full min-h-[46px] pl-4 pr-12 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!commentText.trim() || isSending}
+                      aria-label="Yuborish"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[38px] min-h-[38px] inline-flex items-center justify-center bg-emerald-600 text-white rounded-lg disabled:opacity-50"
+                    >
+                      {isSending ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
+                    </button>
+                  </div>
+                </form>
+
+                {commentError && (
+                  <p className="text-xs text-rose-500 font-semibold mb-4">{commentError}</p>
                 )}
 
-                {/* REAL-TIME COMMENTS SECTION */}
-                <div className="pt-20 border-t border-slate-100">
-                  <div className="flex items-center gap-4 mb-10">
-                    <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl"><MessageSquare size={24} /></div>
-                    <h3 className="text-3xl font-black text-slate-900 italic tracking-tighter uppercase">Fikrlar ({comments.length})</h3>
-                  </div>
-
-                  {/* Comment Form */}
-                  <form onSubmit={handlePostComment} className="mb-12 flex gap-4">
-                    <div className="w-14 h-14 bg-slate-100 rounded-2xl shrink-0 overflow-hidden">
-                      <img 
-                        src={user?.avatar || `https://api.dicebear.com/7.x/adventurer/svg?seed=Me&backgroundColor=b6e3f4`} 
-                        className="w-full h-full object-cover" 
-                        alt="Avatar"
-                      />
-                    </div>
-                    <div className="flex-grow relative">
-                      <input 
-                        type="text" 
-                        value={commentText}
-                        onChange={(e) => setCommentText(e.target.value)}
-                        placeholder="Fikringizni yozing..." 
-                        className="w-full px-8 py-5 bg-slate-50 rounded-[28px] font-bold outline-none border-2 border-transparent focus:border-emerald-500/20 transition-all"
-                      />
-                      <button 
-                        type="submit" 
-                        disabled={!commentText.trim() || isSending}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-3 bg-emerald-600 text-white rounded-2xl shadow-lg hover:bg-emerald-700 disabled:opacity-50 transition-all"
-                      >
-                        {isSending ? <Loader2 className="animate-spin" size={20} /> : <Send size={20} />}
-                      </button>
-                    </div>
-                  </form>
-
-                  {/* Comments List */}
-                  <div className="space-y-8">
-                    {comments.length === 0 ? (
-                      <div className="text-center py-10 bg-slate-50 rounded-[40px] border-2 border-dashed border-slate-200">
-                        <p className="text-slate-400 font-bold uppercase text-xs tracking-widest">Birinchi bo'lib fikr qoldiring!</p>
-                      </div>
-                    ) : (
-                      comments.map((comment) => (
-                        <div key={comment.id} className="flex gap-6 animate-in slide-in-from-bottom-2">
-                          <img src={comment.userAvatar} className="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-lg shrink-0" alt="" />
-                          <div className="bg-slate-50 p-6 rounded-[32px] rounded-tl-none flex-grow">
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="font-black text-emerald-600 uppercase text-[10px] tracking-widest">{comment.userName}</span>
-                              <span className="text-[10px] font-bold text-slate-400">
-                                {comment.timestamp?.toDate ? comment.timestamp.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Hozir'}
-                              </span>
-                            </div>
-                            <p className="text-slate-700 font-medium leading-relaxed italic">{comment.text}</p>
+                <div className="space-y-4">
+                  {comments.length === 0 ? (
+                    <p className="text-center py-6 text-slate-400 text-xs font-semibold">
+                      Birinchi bo'lib fikr qoldiring
+                    </p>
+                  ) : (
+                    comments.map((comment) => (
+                      <div key={comment.id} className="flex gap-3">
+                        <img
+                          src={comment.userAvatar}
+                          className="w-9 h-9 rounded-xl object-cover shrink-0"
+                          alt={comment.userName}
+                        />
+                        <div className="bg-slate-50 dark:bg-white/5 p-3.5 rounded-2xl flex-grow border border-slate-100 dark:border-white/5">
+                          <div className="flex justify-between items-center mb-1 gap-2">
+                            <span className="font-bold text-emerald-600 dark:text-emerald-400 text-xs">
+                              {comment.userName}
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-mono-num">
+                              {comment.timestamp?.toDate
+                                ? comment.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                                : 'Hozir'}
+                            </span>
                           </div>
+                          <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+                            {comment.text}
+                          </p>
                         </div>
-                      ))
-                    )}
-                  </div>
+                      </div>
+                    ))
+                  )}
                 </div>
-             </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -235,3 +277,4 @@ const News: React.FC<NewsProps> = ({ articles, user }) => {
 };
 
 export default News;
+
