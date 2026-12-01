@@ -106,7 +106,11 @@ const LeafSphereCanvas: React.FC<LeafSphereCanvasProps> = ({ className = '' }) =
       isTouch: false,
     };
 
+    let hasPlayedIntro = false;
+
     const buildLeafMicroSpheres = () => {
+      const shouldScatter = !hasPlayedIntro && !prefersReducedMotion;
+      hasPlayedIntro = true;
       particles = [];
       width = container.clientWidth || window.innerWidth;
       height = container.clientHeight || window.innerHeight;
@@ -137,19 +141,41 @@ const LeafSphereCanvas: React.FC<LeafSphereCanvasProps> = ({ className = '' }) =
       const cosA = Math.cos(angle);
       const sinA = Math.sin(angle);
 
+      const getScatteredStart = (homeX: number, homeY: number, isLeaf: boolean) => {
+        if (!shouldScatter) {
+          return { x: homeX, y: homeY, vx: 0, vy: 0 };
+        }
+        const theta = Math.random() * Math.PI * 2;
+        const maxSpan = Math.max(width, height);
+        const startDist = isLeaf
+          ? maxSpan * (0.45 + Math.random() * 0.5)
+          : maxSpan * (0.35 + Math.random() * 0.45);
+        const sx = centerX + Math.cos(theta) * startDist;
+        const sy = centerY + Math.sin(theta) * startDist;
+        // Gentle tangential velocity so particles curve gracefully while converging
+        const tangentSpeed = isLeaf ? (0.45 + Math.random() * 0.7) * (Math.random() > 0.5 ? 1 : -1) : 0;
+        return {
+          x: sx,
+          y: sy,
+          vx: -Math.sin(theta) * tangentSpeed,
+          vy: Math.cos(theta) * tangentSpeed,
+        };
+      };
+
       // 1. Subtle ambient background micro-dots
       for (let gy = bgStep * 0.5; gy < height; gy += bgStep) {
         for (let gx = bgStep * 0.5; gx < width; gx += bgStep) {
           const dx = gx - centerX;
           const dy = gy - centerY;
           if (dx * dx + dy * dy < (leafScale * 1.15) * (leafScale * 1.15)) continue;
+          const start = getScatteredStart(gx, gy, false);
           particles.push({
             homeX: gx,
             homeY: gy,
-            x: gx,
-            y: gy,
-            vx: 0,
-            vy: 0,
+            x: start.x,
+            y: start.y,
+            vx: start.vx,
+            vy: start.vy,
             radius: isMobile ? 0.75 : 0.85,
             spriteIdx: 4,
             alpha: 0.24,
@@ -178,13 +204,14 @@ const LeafSphereCanvas: React.FC<LeafSphereCanvasProps> = ({ className = '' }) =
           if (v >= -1.16 && v < -0.78) {
             const stemRadius = 0.036 * (1 - (v + 1.16) * 0.45);
             if (distFromMid <= stemRadius) {
+              const start = getScatteredStart(px, py, true);
               particles.push({
                 homeX: px,
                 homeY: py,
-                x: px,
-                y: py,
-                vx: 0,
-                vy: 0,
+                x: start.x,
+                y: start.y,
+                vx: start.vx,
+                vy: start.vy,
                 radius: isMobile ? 0.95 : 1.15,
                 spriteIdx: distFromMid < stemRadius * 0.45 ? 2 : 1,
                 alpha: 0.95,
@@ -239,13 +266,14 @@ const LeafSphereCanvas: React.FC<LeafSphereCanvasProps> = ({ className = '' }) =
             alpha = checker ? 0.82 : 0.65;
           }
 
+          const start = getScatteredStart(px, py, true);
           particles.push({
             homeX: px,
             homeY: py,
-            x: px,
-            y: py,
-            vx: 0,
-            vy: 0,
+            x: start.x,
+            y: start.y,
+            vx: start.vx,
+            vy: start.vy,
             radius,
             spriteIdx,
             alpha,
@@ -348,35 +376,43 @@ const LeafSphereCanvas: React.FC<LeafSphereCanvasProps> = ({ className = '' }) =
     document.addEventListener('mouseleave', handlePointerEnd);
 
     const resizeObserver = new ResizeObserver(() => {
-      buildLeafMicroSpheres();
+      const nextW = container.clientWidth || window.innerWidth;
+      const nextH = container.clientHeight || window.innerHeight;
+      if (Math.abs(nextW - width) > 2 || Math.abs(nextH - height) > 2) {
+        buildLeafMicroSpheres();
+      }
     });
     resizeObserver.observe(container);
 
     let animId = 0;
     let time = 0;
+    let frameCount = 0;
 
     const render = () => {
       animId = requestAnimationFrame(render);
-      time += 0.036;
+      time += 0.016;
+      frameCount += 1;
+      const introSettled = frameCount > 190;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#04070a';
       ctx.fillRect(0, 0, width, height);
 
       for (let k = ripples.length - 1; k >= 0; k--) {
-        ripples[k].radius += width < 640 ? 8 : 11;
-        ripples[k].strength *= 0.965;
+        ripples[k].radius += width < 640 ? 4.5 : 6.5;
+        ripples[k].strength *= 0.975;
         if (ripples[k].radius > ripples[k].maxRadius || ripples[k].strength < 0.35) {
           ripples.splice(k, 1);
         }
       }
 
       const baseRadius = width < 640 ? 115 : 155;
-      const interactRadius = baseRadius + Math.min(45, pointer.speed * 1.15);
+      const interactRadius = baseRadius + Math.min(45, pointer.speed * 1.1);
       const interactRadiusSq = interactRadius * interactRadius;
 
-      const spring = 0.064;
-      const damping = 0.855;
+      const introBlend = Math.min(1, Math.max(0, (frameCount - 140) / 70));
+      const spring = 0.0042 + introBlend * 0.021;
+      const damping = 0.895 - introBlend * 0.01;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -395,11 +431,11 @@ const LeafSphereCanvas: React.FC<LeafSphereCanvasProps> = ({ className = '' }) =
               const nx = dx / dist;
               const ny = dy / dist;
 
-              const impulse = ((pointer.isTouch ? 26 : 19 + pointer.speed * 0.5) * smoothFalloff) / p.mass;
-              const swirl = smoothFalloff * 4.2 * (p.phase > Math.PI ? 1 : -1);
+              const impulse = ((pointer.isTouch ? 13 : 10 + pointer.speed * 0.32) * smoothFalloff) / p.mass;
+              const swirl = smoothFalloff * 2.1 * (p.phase > Math.PI ? 1 : -1);
 
-              p.vx += nx * impulse - ny * swirl + pointer.vx * smoothFalloff * 0.38;
-              p.vy += ny * impulse + nx * swirl + pointer.vy * smoothFalloff * 0.38;
+              p.vx += nx * impulse - ny * swirl + pointer.vx * smoothFalloff * 0.22;
+              p.vy += ny * impulse + nx * swirl + pointer.vy * smoothFalloff * 0.22;
             }
           }
 
@@ -435,15 +471,15 @@ const LeafSphereCanvas: React.FC<LeafSphereCanvasProps> = ({ className = '' }) =
             : 1;
 
         const r = isDisplaced
-          ? Math.min(3.4, p.radius * (1.25 + Math.min(0.45, displacement * 0.015)))
+          ? Math.min(3.0, p.radius * (1.2 + Math.min(0.4, displacement * 0.012)))
           : p.radius * breathe;
 
         const sprite =
-          isDisplaced && displacement > 9 && p.spriteIdx !== 3
+          introSettled && isDisplaced && displacement > 9 && p.spriteIdx !== 3
             ? sprites[2]
             : sprites[p.spriteIdx];
 
-        ctx.globalAlpha = isDisplaced ? Math.min(1, p.alpha + 0.25) : p.alpha;
+        ctx.globalAlpha = introSettled && isDisplaced ? Math.min(1, p.alpha + 0.25) : p.alpha;
         const dSize = r * 3.1;
         ctx.drawImage(sprite, p.x - dSize * 0.5, p.y - dSize * 0.5, dSize, dSize);
       }

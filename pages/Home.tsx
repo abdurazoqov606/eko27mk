@@ -115,6 +115,32 @@ const Home: React.FC<HomeProps> = ({
 
       {/* 2. PURE FULL-SCREEN MICRO-SPHERE LEAF + MONUMENTAL EKO 27 EMBLEM */}
       <main className="relative flex-1 min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-64px)] flex flex-col justify-end overflow-hidden pb-10 sm:pb-12">
+        <style>{`
+          @keyframes heroFadeUp {
+            0% { opacity: 0; transform: translateY(18px); }
+            100% { opacity: 1; transform: translateY(0); }
+          }
+          .hero-fade-title {
+            opacity: 0;
+            animation: heroFadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+          }
+          .hero-fade-sub {
+            opacity: 0;
+            animation: heroFadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+          }
+          .hero-fade-actions {
+            opacity: 0;
+            animation: heroFadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .hero-fade-title, .hero-fade-sub, .hero-fade-actions {
+              opacity: 1;
+              animation: none;
+              transform: none;
+            }
+          }
+        `}</style>
+
         {/* Ultra-dense Interactive Micro-Sphere Leaf */}
         <div className="absolute inset-0 z-0">
           <LeafSphereCanvas />
@@ -132,17 +158,17 @@ const Home: React.FC<HomeProps> = ({
         {/* Centered Monumental EKO 27 Emblem & Primary Actions */}
         <div className="relative z-10 pointer-events-none max-w-4xl mx-auto w-full px-4 sm:px-6 text-center flex flex-col items-center">
           <h1
-            className="font-display font-extrabold tracking-tight leading-none text-white mb-3 sm:mb-4 select-none"
+            className="hero-fade-title font-display font-extrabold tracking-tight leading-none text-white mb-3 sm:mb-4 select-none"
             style={{ fontSize: 'clamp(3.5rem, 11vw, 7.5rem)' }}
           >
             EKO <span className="text-emerald-400">27</span>
           </h1>
 
-          <p className="text-sm sm:text-lg text-slate-300 max-w-md mb-6 sm:mb-7 leading-relaxed">
+          <p className="hero-fade-sub text-sm sm:text-lg text-slate-300 max-w-md mb-6 sm:mb-7 leading-relaxed">
             Tabiatni asrash — bugungi qadamdan boshlanadi
           </p>
 
-          <div className="pointer-events-auto w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+          <div className="hero-fade-actions pointer-events-auto w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <button
               type="button"
               onClick={handleJoin}
