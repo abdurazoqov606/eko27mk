@@ -94,14 +94,14 @@ function drawFaceHackerOverlay(
   const pts = detection.landmarks.positions;
 
   const isRejected = status === 'rejected';
-  const primaryColor = isRejected ? '#fb7185' : '#10b981';
-  const brightColor = isRejected ? '#fda4af' : '#34d399';
-  const glowColor = isRejected ? 'rgba(244, 63, 94, 0.7)' : 'rgba(16, 185, 129, 0.75)';
+  const primaryColor = isRejected ? '#fb7185' : '#C6F432';
+  const brightColor = isRejected ? '#fda4af' : '#d9f99d';
+  const glowColor = isRejected ? 'rgba(244, 63, 94, 0.7)' : 'rgba(198, 244, 50, 0.75)';
 
   ctx.save();
 
   // 1. Subtle bounding box around actual detected face
-  ctx.strokeStyle = isRejected ? 'rgba(251, 113, 133, 0.35)' : 'rgba(52, 211, 153, 0.3)';
+  ctx.strokeStyle = isRejected ? 'rgba(251, 113, 133, 0.35)' : 'rgba(198, 244, 50, 0.35)';
   ctx.lineWidth = 1.2;
   ctx.setLineDash([5, 5]);
   ctx.strokeRect(box.x, box.y, box.width, box.height);
@@ -145,16 +145,16 @@ function drawFaceHackerOverlay(
     const scanY = y1 + wave * box.height;
 
     const grad = ctx.createLinearGradient(x1, scanY - 14, x1, scanY + 14);
-    grad.addColorStop(0, 'rgba(16, 185, 129, 0)');
-    grad.addColorStop(0.5, 'rgba(52, 211, 153, 0.35)');
-    grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+    grad.addColorStop(0, 'rgba(198, 244, 50, 0)');
+    grad.addColorStop(0.5, 'rgba(198, 244, 50, 0.35)');
+    grad.addColorStop(1, 'rgba(198, 244, 50, 0)');
     ctx.shadowBlur = 0;
     ctx.fillStyle = grad;
     ctx.fillRect(x1, scanY - 14, box.width, 28);
 
-    ctx.strokeStyle = '#6ee7b7';
+    ctx.strokeStyle = '#C6F432';
     ctx.lineWidth = 2.5;
-    ctx.shadowColor = 'rgba(52, 211, 153, 0.95)';
+    ctx.shadowColor = 'rgba(198, 244, 50, 0.95)';
     ctx.shadowBlur = 14;
     ctx.beginPath();
     ctx.moveTo(x1 + 4, scanY);
@@ -165,7 +165,7 @@ function drawFaceHackerOverlay(
   // 4. Real 68-point facial landmark contours + biometric mesh lines directly over face
   ctx.shadowBlur = 6;
   ctx.shadowColor = glowColor;
-  ctx.strokeStyle = isRejected ? 'rgba(251, 113, 133, 0.75)' : 'rgba(52, 211, 153, 0.72)';
+  ctx.strokeStyle = isRejected ? 'rgba(251, 113, 133, 0.75)' : 'rgba(198, 244, 50, 0.78)';
   ctx.lineWidth = 1.25;
 
   const drawPath = (indices: number[], close = false) => {
@@ -190,7 +190,7 @@ function drawFaceHackerOverlay(
   drawPath([48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59], true);
 
   // Hacker biometric triangulation web connecting facial vectors
-  ctx.strokeStyle = isRejected ? 'rgba(251, 113, 133, 0.35)' : 'rgba(16, 185, 129, 0.38)';
+  ctx.strokeStyle = isRejected ? 'rgba(251, 113, 133, 0.35)' : 'rgba(255, 255, 255, 0.36)';
   ctx.lineWidth = 0.9;
   const links: [number, number][] = [
     [17, 36], [21, 27], [22, 27], [26, 45],
@@ -525,27 +525,27 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
 
   return (
     <div
-      className={`w-full max-w-lg mx-auto bg-[#050a0e] border rounded-3xl p-4 sm:p-6 shadow-[0_0_50px_rgba(16,185,129,0.12)] text-slate-100 overflow-hidden relative transition-colors ${
-        isRejected ? 'border-rose-500/60 shadow-[0_0_50px_rgba(244,63,94,0.2)]' : 'border-emerald-500/30'
+      className={`w-full max-w-lg mx-auto bg-[#121214] border rounded-3xl p-4 sm:p-6 shadow-[0_0_50px_rgba(198,244,50,0.1)] text-white overflow-hidden relative transition-colors ${
+        isRejected ? 'border-rose-500/60 shadow-[0_0_50px_rgba(244,63,94,0.2)]' : 'border-[#C6F432]/30'
       }`}
     >
       {/* Top Terminal Header */}
-      <div className="flex items-center justify-between gap-2.5 pb-3.5 mb-3.5 border-b border-emerald-500/20">
+      <div className="flex items-center justify-between gap-2.5 pb-3.5 mb-3.5 border-b border-white/10">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
               isRejected
                 ? 'bg-rose-500/15 border-rose-500/40 text-rose-400'
-                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                : 'bg-[#C6F432]/15 border-[#C6F432]/35 text-[#C6F432]'
             }`}
           >
             <ScanFace size={20} />
           </div>
           <div className="min-w-0">
-            <h2 className="font-mono-num text-xs sm:text-sm font-bold text-emerald-400 tracking-wider uppercase truncate">
+            <h2 className="font-mono-num text-xs sm:text-sm font-bold text-[#C6F432] tracking-wider uppercase truncate">
               {mode === 'enroll' ? "BIOMETRIK RO'YXATDAN O'TISH" : 'FACE-ID XAVFSIZLIK TIZIMI'}
             </h2>
-            <p className="font-mono-num text-[11px] text-slate-400 truncate">
+            <p className="font-mono-num text-[11px] text-white/55 truncate">
               {mode === 'enroll'
                 ? '1-kirish: yuzingiz suratga olinib Firebasega saqlanadi'
                 : "Bazadagi admin yuzi bilan jonli taqqoslash"}
@@ -557,8 +557,8 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
             isRejected
               ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
               : isSuccess
-              ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
-              : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+              ? 'bg-[#C6F432] border-[#C6F432] text-[#0B0B0C]'
+              : 'bg-[#C6F432]/10 border-[#C6F432]/30 text-[#C6F432]'
           }`}
         >
           {badgeText}
@@ -566,7 +566,7 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
       </div>
 
       {/* Camera Viewport + Real Face Mesh Canvas */}
-      <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-950 border border-emerald-500/30 mb-4">
+      <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#0B0B0C] border border-[#C6F432]/30 mb-4">
         <video
           ref={videoRef}
           autoPlay
@@ -584,16 +584,16 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
           className="pointer-events-none absolute inset-0 opacity-15"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(16,185,129,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,185,129,0.28) 1px, transparent 1px)',
+              'linear-gradient(to right, rgba(198,244,50,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(198,244,50,0.28) 1px, transparent 1px)',
             backgroundSize: '28px 28px',
           }}
         />
 
         {/* Initializing Loader */}
         {status === 'initializing' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-[#04090d]/95 z-10">
-            <Loader2 size={34} className="text-emerald-400 animate-spin" />
-            <p className="font-mono-num text-xs text-emerald-300">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-[#0B0B0C]/95 z-10">
+            <Loader2 size={34} className="text-[#C6F432] animate-spin" />
+            <p className="font-mono-num text-xs text-[#C6F432]">
               Biometrik neyron tarmoq va kamera ishga tushirilmoqda...
             </p>
           </div>
@@ -601,15 +601,15 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
 
         {/* Camera Error — NO fake bypass allowed */}
         {status === 'camera_error' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center bg-[#09070a]/95 z-10">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center bg-[#0B0B0C]/95 z-10">
             <ShieldAlert size={38} className="text-rose-400" />
-            <p className="text-xs sm:text-sm text-slate-200 max-w-xs leading-relaxed font-medium">
+            <p className="text-xs sm:text-sm text-white/85 max-w-xs leading-relaxed font-medium">
               {errorMessage}
             </p>
             <button
               type="button"
               onClick={startScanner}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-2 transition-colors"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#C6F432] hover:bg-[#d5f75c] text-[#0B0B0C] text-xs font-bold inline-flex items-center gap-2 transition-colors"
             >
               <RefreshCw size={15} /> Kamerani qayta yoqish
             </button>
@@ -618,9 +618,9 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
 
         {/* No Face Detected Banner */}
         {status === 'no_face' && (
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 bg-black/75 backdrop-blur-md border border-amber-500/40 rounded-xl px-3.5 py-2.5 flex items-center justify-center gap-2 text-center">
-            <Camera size={16} className="text-amber-400 shrink-0" />
-            <span className="font-mono-num text-[11px] sm:text-xs text-amber-200 font-semibold">
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 bg-[#0B0B0C]/85 backdrop-blur-md border border-[#C6F432]/40 rounded-xl px-3.5 py-2.5 flex items-center justify-center gap-2 text-center">
+            <Camera size={16} className="text-[#C6F432] shrink-0" />
+            <span className="font-mono-num text-[11px] sm:text-xs text-white font-semibold">
               {faceTooFar
                 ? "Yuzingizni kameraga yaqinroq olib keling"
                 : "Ekranda yuz aniqlanmadi — yuzingizni kameraga tuting"}
@@ -630,9 +630,9 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
 
         {/* Processing Overlay */}
         {status === 'processing' && (
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 bg-black/80 backdrop-blur-md border border-emerald-500/40 rounded-xl px-3.5 py-2 flex items-center justify-center gap-2">
-            <Loader2 size={15} className="text-emerald-400 animate-spin" />
-            <span className="font-mono-num text-[11px] text-emerald-300 font-semibold">
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 bg-[#0B0B0C]/85 backdrop-blur-md border border-[#C6F432]/45 rounded-xl px-3.5 py-2 flex items-center justify-center gap-2">
+            <Loader2 size={15} className="text-[#C6F432] animate-spin" />
+            <span className="font-mono-num text-[11px] text-[#C6F432] font-semibold">
               {mode === 'enroll' ? 'Firebase bazasiga saqlanmoqda...' : 'Yuz vektori solishtirilmoqda...'}
             </span>
           </div>
@@ -640,20 +640,20 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
 
         {/* Verified / Enrolled Success Overlay */}
         {isSuccess && (
-          <div className="absolute inset-0 bg-emerald-950/75 backdrop-blur-xs flex flex-col items-center justify-center gap-2.5 p-4 text-center z-10">
+          <div className="absolute inset-0 bg-[#0B0B0C]/85 backdrop-blur-xs flex flex-col items-center justify-center gap-2.5 p-4 text-center z-10">
             {ownerPhoto && (
               <img
                 src={ownerPhoto}
                 alt="Egasi"
-                className="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-400 shadow-lg"
+                className="w-16 h-16 rounded-2xl object-cover border-2 border-[#C6F432] shadow-lg"
               />
             )}
-            <CheckCircle2 size={40} className="text-emerald-400" />
-            <span className="font-mono-num text-sm sm:text-base font-bold tracking-wider text-emerald-300 uppercase">
+            <CheckCircle2 size={40} className="text-[#C6F432]" />
+            <span className="font-mono-num text-sm sm:text-base font-bold tracking-wider text-[#C6F432] uppercase">
               {status === 'enrolled' ? 'EGASI YUZI FIREBASEGA SAQLANDI' : 'SHAXSINGIZ TASDIQLANDI'}
             </span>
             {matchScore !== null && (
-              <span className="font-mono-num text-xs text-emerald-200/90">
+              <span className="font-mono-num text-xs text-white/80">
                 Moslik: {matchScore}%
               </span>
             )}
@@ -662,7 +662,7 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
 
         {/* Rejected Overlay (Different Person) */}
         {isRejected && (
-          <div className="absolute inset-0 bg-rose-950/85 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-5 text-center z-10">
+          <div className="absolute inset-0 bg-rose-950/90 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-5 text-center z-10">
             <UserX size={44} className="text-rose-400" />
             <div>
               <h3 className="font-mono-num text-sm sm:text-base font-black text-rose-300 uppercase tracking-wider">
@@ -686,10 +686,10 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
         {/* Top Live Telemetry Strip */}
         {(status === 'scanning' || status === 'no_face') && (
           <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 font-mono-num text-[10px]">
-            <span className="px-2 py-1 rounded-md bg-black/65 border border-emerald-500/30 text-emerald-300">
+            <span className="px-2 py-1 rounded-md bg-black/75 border border-[#C6F432]/30 text-[#C6F432]">
               {status === 'scanning' ? 'FACE_LOCKED: TRUE' : 'FACE_LOCKED: FALSE'}
             </span>
-            <span className="px-2 py-1 rounded-md bg-black/65 border border-emerald-500/30 text-emerald-300">
+            <span className="px-2 py-1 rounded-md bg-black/75 border border-[#C6F432]/30 text-[#C6F432]">
               SCAN: {scanProgress}%
             </span>
           </div>
@@ -699,23 +699,23 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
       {/* Progress Bar */}
       <div className="space-y-1.5 mb-4">
         <div className="flex items-center justify-between font-mono-num text-[11px]">
-          <span className="text-slate-400 flex items-center gap-1.5">
+          <span className="text-white/60 flex items-center gap-1.5">
             {mode === 'enroll' ? (
-              <><ShieldCheck size={13} className="text-emerald-400" /> EGASI YUZINI SAQLASH</>
+              <><ShieldCheck size={13} className="text-[#C6F432]" /> EGASI YUZINI SAQLASH</>
             ) : (
-              <><UserCheck size={13} className="text-emerald-400" /> YUZNI TAQQOSLASH</>
+              <><UserCheck size={13} className="text-[#C6F432]" /> YUZNI TAQQOSLASH</>
             )}
           </span>
-          <span className={isRejected ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold'}>
+          <span className={isRejected ? 'text-rose-400 font-bold' : 'text-[#C6F432] font-bold'}>
             {scanProgress}%
           </span>
         </div>
-        <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden border border-emerald-500/20">
+        <div className="h-2 w-full bg-[#0B0B0C] rounded-full overflow-hidden border border-white/10">
           <div
             className={`h-full transition-all duration-150 ${
               isRejected
                 ? 'bg-rose-500'
-                : 'bg-gradient-to-r from-emerald-600 to-teal-400'
+                : 'bg-[#C6F432]'
             }`}
             style={{ width: `${scanProgress}%` }}
           />
@@ -723,14 +723,14 @@ const AdminFaceScanner: React.FC<AdminFaceScannerProps> = ({ onVerified }) => {
       </div>
 
       {/* Status Log Box */}
-      <div className="bg-black/75 border border-emerald-500/20 rounded-xl p-3 font-mono-num text-[11px] space-y-1 text-slate-300">
-        <div className="text-emerald-400">
+      <div className="bg-[#0B0B0C] border border-white/10 rounded-xl p-3 font-mono-num text-[11px] space-y-1 text-white/75">
+        <div className="text-[#C6F432]">
           &gt; ENGINE :: 68-LANDMARK + 128D_FACE_NET
         </div>
-        <div className="text-slate-400">
+        <div className="text-white/55">
           &gt; FIREBASE :: {mode === 'enroll' ? 'YANGI BIOMETRIYA YOZILMOQDA' : 'EGASI SHABLONI YUKLANDI'}
         </div>
-        <div className={isRejected ? 'text-rose-400 font-bold' : 'text-emerald-300 font-semibold'}>
+        <div className={isRejected ? 'text-rose-400 font-bold' : 'text-white font-semibold'}>
           &gt; HOLAT ::{' '}
           {status === 'no_face'
             ? "YUZ KO'RINMASA O'TKAZILMAYDI"

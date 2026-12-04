@@ -25,15 +25,15 @@ const RedBook: React.FC = () => {
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="mb-8 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 rounded-xl text-[11px] font-bold uppercase tracking-wider mb-4">
+          <div className="inline-flex items-center gap-2 text-[#C6F432] text-xs font-bold uppercase tracking-widest mb-3">
             <ShieldAlert size={14} /> Davlat muhofazasi
           </div>
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
             <div>
-              <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight mb-2 leading-tight uppercase">
-                Qizil <span className="text-rose-600 dark:text-rose-400">Kitob</span>
+              <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white tracking-tight mb-2 leading-tight uppercase">
+                Qizil <span className="text-[#C6F432]">Kitob</span>
               </h2>
-              <p className="text-sm sm:text-lg text-slate-500 dark:text-slate-400 font-medium max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-lg text-white/60 font-medium max-w-2xl leading-relaxed">
                 Tabiat genofondini asrashning ilmiy va huquqiy asosi.
               </p>
             </div>
@@ -43,7 +43,7 @@ const RedBook: React.FC = () => {
                 href={config.plantsPdfUrl || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[48px] flex items-center justify-center gap-3 px-6 py-3.5 bg-emerald-600 text-white rounded-2xl font-bold uppercase text-xs tracking-wider shadow-lg hover:bg-emerald-500 transition-all"
+                className="min-h-[48px] flex items-center justify-center gap-3 px-6 py-3.5 bg-[#C6F432] text-[#0B0B0C] rounded-2xl font-bold uppercase text-xs tracking-wider shadow-lg hover:bg-[#d5f75c] transition-all"
               >
                 <Leaf size={18} /> O'simliklar (PDF)
               </a>
@@ -51,7 +51,7 @@ const RedBook: React.FC = () => {
                 href={config.animalsPdfUrl || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[48px] flex items-center justify-center gap-3 px-6 py-3.5 bg-rose-600 text-white rounded-2xl font-bold uppercase text-xs tracking-wider shadow-lg hover:bg-rose-500 transition-all"
+                className="min-h-[48px] flex items-center justify-center gap-3 px-6 py-3.5 bg-white text-[#0B0B0C] rounded-2xl font-bold uppercase text-xs tracking-wider shadow-lg hover:bg-[#C6F432] transition-all"
               >
                 <Dog size={18} /> Hayvonlar (PDF)
               </a>
@@ -61,19 +61,19 @@ const RedBook: React.FC = () => {
 
         {/* Info Grid */}
         <div className="grid lg:grid-cols-2 gap-5 sm:gap-7 mb-12">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-9 shadow-lg border border-slate-200 dark:border-white/10">
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-4 uppercase tracking-tight">
+          <div className="bg-[#141416] rounded-3xl p-6 sm:p-9 shadow-lg border border-white/10">
+            <h3 className="text-xl sm:text-2xl font-black text-white mb-4 uppercase tracking-tight">
               Tarixi va maqsadi
             </h3>
-            <p className="text-slate-600 dark:text-slate-300 font-medium leading-relaxed text-sm sm:text-base">
+            <p className="text-white/70 font-medium leading-relaxed text-sm sm:text-base">
               {config.history}
             </p>
           </div>
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-9 shadow-lg border border-slate-200 dark:border-white/10">
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-4 uppercase tracking-tight">
+          <div className="bg-[#141416] rounded-3xl p-6 sm:p-9 shadow-lg border border-white/10">
+            <h3 className="text-xl sm:text-2xl font-black text-white mb-4 uppercase tracking-tight">
               Yangilanishlar
             </h3>
-            <p className="text-slate-600 dark:text-slate-300 font-medium leading-relaxed text-sm sm:text-base">
+            <p className="text-white/70 font-medium leading-relaxed text-sm sm:text-base">
               {config.updates}
             </p>
           </div>

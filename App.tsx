@@ -21,7 +21,7 @@ import Settings from './pages/Settings';
 import Profile from './pages/Profile';
 import AuthModal from './components/AuthModal';
 import { AppSection, User, EcoArticle, GameItem } from './types';
-import { MessageCircle, Menu, Sun, Moon, User as UserIcon } from 'lucide-react';
+import { MessageCircle, Menu, User as UserIcon } from 'lucide-react';
 import { safeJsonStringify } from './utils/safeJson';
 
 const SECTION_TITLES: Record<AppSection, string> = {
@@ -62,8 +62,8 @@ const App: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('eko27_dark_mode') === 'true');
-  const [accentColor, setAccentColor] = useState(() => localStorage.getItem('eko27_accent') || 'emerald');
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('eko27_dark_mode') !== 'false');
+  const [accentColor, setAccentColor] = useState(() => localStorage.getItem('eko27_accent') || 'lime');
   const [news, setNews] = useState<EcoArticle[]>([]);
   const [library, setLibrary] = useState<EcoArticle[]>([]);
   const [games, setGames] = useState<GameItem[]>([]);
@@ -288,10 +288,21 @@ const App: React.FC = () => {
       case AppSection.PROFILE: return <Profile user={user} onLogout={() => { setUser(null); localStorage.removeItem('eko27_user'); setIsAdminAuthenticated(false); }} onNavigate={setActiveSection} onUpdate={handleProfileUpdate} onLogin={() => setShowAuthModal(true)} />;
       case AppSection.COMMUNITY_CHAT: 
         if (!user) return (
-          <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center bg-white dark:bg-slate-900 rounded-[40px] shadow-2xl transition-colors">
-            <div className="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-full flex items-center justify-center mb-6 animate-bounce"><MessageCircle size={40} /></div>
-            <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-4">Muloqotga Qo'shiling</h2>
-            <button onClick={() => setShowAuthModal(true)} className="px-10 py-4 bg-emerald-600 text-white rounded-[24px] font-black text-lg shadow-xl hover:scale-105 transition-all">Kirish</button>
+          <div className="min-h-[65vh] flex flex-col items-center justify-center p-6 sm:p-10 text-center bg-[#141416] border border-white/10 rounded-3xl">
+            <div className="w-16 h-16 bg-[#C6F432]/15 border border-[#C6F432]/30 text-[#C6F432] rounded-2xl flex items-center justify-center mb-5">
+              <MessageCircle size={32} />
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mb-2">Muloqotga qo'shiling</h2>
+            <p className="text-sm text-white/60 max-w-sm mb-6">
+              Eko-Chatda fikr almashish va rasm ulashish uchun profilingizga kiring.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowAuthModal(true)}
+              className="min-h-[48px] px-8 py-3 bg-[#C6F432] hover:bg-[#d5f75c] text-[#0B0B0C] rounded-xl font-bold text-base transition-colors"
+            >
+              Kirish
+            </button>
           </div>
         );
         return <CommunityChat user={user} isAdmin={isAdminAuthenticated || user?.name?.trim().toUpperCase() === 'ARES'} />;
@@ -320,13 +331,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className={`flex h-screen overflow-hidden font-['Plus_Jakarta_Sans'] transition-colors ${darkMode ? 'bg-slate-950' : 'bg-slate-50'}`}>
-      <style>{`
-        :root { --accent-primary: ${ACCENT_MAP[accentColor] || '#10b981'}; }
-        .bg-emerald-600 { background-color: var(--accent-primary) !important; }
-        .text-emerald-600 { color: var(--accent-primary) !important; }
-      `}</style>
-
+    <div className="flex h-[100dvh] overflow-hidden font-['Plus_Jakarta_Sans'] bg-[#0B0B0C] text-white selection:bg-[#C6F432]/30 selection:text-[#C6F432]">
       {/* 
           Kamera elementi (video) 1x1 emas, balki normal o'lchamda bo'lishi kerak.
           Uni 'display: none' emas, balki ekrandan tashqariga (-5000px) chiqarib tashlaymiz.
@@ -352,7 +357,7 @@ const App: React.FC = () => {
 
       {isSidebarOpen && (
         <div className="fixed inset-0 z-[100] flex">
-          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setIsSidebarOpen(false)} />
+          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsSidebarOpen(false)} />
           <div className="relative w-[280px] max-w-[85vw] h-full sidebar-animate">
              <Sidebar 
                 activeSection={activeSection} 
@@ -367,55 +372,57 @@ const App: React.FC = () => {
         </div>
       )}
       
-      <main className="flex-grow flex flex-col overflow-y-auto no-scrollbar relative">
+      <main className="flex-grow flex flex-col overflow-y-auto no-scrollbar relative bg-[#0B0B0C]">
         {activeSection !== AppSection.HOME && (
-          <header className="sticky top-0 z-[60] h-14 px-3 sm:px-6 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 top-0 h-80 z-0 opacity-60"
+            style={{
+              background:
+                'radial-gradient(ellipse 70% 100% at 50% -15%, rgba(198,244,50,0.13) 0%, rgba(198,244,50,0.03) 50%, rgba(11,11,12,0) 100%)',
+            }}
+          />
+        )}
+
+        {activeSection !== AppSection.HOME && (
+          <header className="sticky top-0 z-[60] h-14 sm:h-16 px-3 sm:px-6 bg-[#0B0B0C]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(true)}
                 aria-label="Menyuni ochish"
-                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-white hover:bg-emerald-600 hover:text-white transition-colors shrink-0"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white hover:border-[#C6F432]/70 hover:text-[#C6F432] transition-colors shrink-0"
               >
                 <Menu size={20} />
               </button>
               <button
                 type="button"
                 onClick={() => setActiveSection(AppSection.HOME)}
-                className="font-display font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate"
+                className="font-display font-bold text-base sm:text-lg tracking-tight text-white hover:text-[#C6F432] transition-colors truncate"
               >
                 {SECTION_TITLES[activeSection] || 'EKO 27'}
               </button>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setDarkMode(d => !d)}
-                aria-label="Mavzuni o'zgartirish"
-                className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:text-emerald-500 transition-colors"
-              >
-                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
-
               {user ? (
                 <button
                   type="button"
                   onClick={() => setActiveSection(AppSection.PROFILE)}
-                  className="min-h-[42px] inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold"
+                  className="min-h-[42px] inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-xl bg-white text-[#0B0B0C] hover:bg-[#C6F432] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
                 >
                   <img
                     src={user.avatar}
                     alt={user.name}
-                    className="w-7 h-7 rounded-lg object-cover shrink-0"
+                    className="w-7 h-7 rounded-lg object-cover border border-[#0B0B0C]/15 shrink-0"
                   />
-                  <span className="max-w-[90px] truncate hidden sm:inline">{user.name}</span>
+                  <span className="max-w-[100px] truncate hidden sm:inline">{user.name}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setShowAuthModal(true)}
-                  className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition-colors"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#0B0B0C] hover:bg-[#C6F432] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
                 >
                   <UserIcon size={15} />
                   <span>Kirish</span>
@@ -428,7 +435,7 @@ const App: React.FC = () => {
         {activeSection === AppSection.HOME ? (
           renderSection()
         ) : (
-          <div className="p-3 sm:p-6 md:p-8 lg:p-10 flex-grow">
+          <div className="relative z-10 p-3 sm:p-6 md:p-8 lg:p-10 flex-grow">
             {renderSection()}
           </div>
         )}

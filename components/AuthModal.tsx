@@ -303,21 +303,21 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
   if (hasExistingProfile) {
     return (
       <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-        <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-md" onClick={onClose} />
-        <div className="relative bg-white dark:bg-[#0b1218] border border-slate-200 dark:border-white/10 w-full max-w-md rounded-3xl p-8 text-center shadow-2xl">
-          <div className="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-5">
+        <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={onClose} />
+        <div className="relative bg-[#141416] border border-white/15 w-full max-w-md rounded-3xl p-8 text-center shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl bg-[#C6F432]/15 border border-[#C6F432]/30 text-[#C6F432] flex items-center justify-center mx-auto mb-5">
             <ShieldAlert size={34} />
           </div>
-          <h3 className="font-display text-2xl font-bold text-slate-900 dark:text-white mb-2">
+          <h3 className="font-display text-2xl font-bold text-white mb-2">
             Profil mavjud
           </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+          <p className="text-sm text-white/65 mb-6">
             Siz allaqachon tizimga kirgansiz. Yangi profil ochish uchun avval joriy profildan chiqing.
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[48px] py-3 bg-slate-900 dark:bg-emerald-600 text-white rounded-xl font-semibold text-sm hover:opacity-95 transition-opacity"
+            className="w-full min-h-[48px] py-3 bg-[#C6F432] hover:bg-[#d5f75c] text-[#0B0B0C] rounded-xl font-bold text-sm transition-colors"
           >
             Tushunarli
           </button>
@@ -338,16 +338,16 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
 
   return (
     <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-4">
-      <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-md" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={onClose} />
 
-      <div className="relative bg-white dark:bg-[#0b1218] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92svh] overflow-y-auto no-scrollbar">
+      <div className="relative bg-[#121214] text-white border border-white/15 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92svh] overflow-y-auto no-scrollbar">
         {/* Top Header */}
-        <div className="sticky top-0 z-20 bg-white/95 dark:bg-[#0b1218]/95 backdrop-blur-md px-6 pt-5 pb-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between gap-4">
+        <div className="sticky top-0 z-20 bg-[#121214]/95 backdrop-blur-md px-6 pt-5 pb-4 border-b border-white/10 flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Profil yaratish
+            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Profil <span className="text-[#C6F432]">yaratish</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-white/60 mt-0.5">
               Ism, takrorlanmas username va rasmingizni kiriting
             </p>
           </div>
@@ -355,7 +355,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
             type="button"
             onClick={onClose}
             aria-label="Yopish"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white/70 hover:text-white hover:border-[#C6F432]/60 transition-colors shrink-0"
           >
             <X size={20} />
           </button>
@@ -365,10 +365,10 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
           {/* 1. GALLERY PHOTO UPLOAD & PRESETS */}
           <div className="flex flex-col items-center gap-4">
             <div className="relative">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-emerald-500/70 bg-slate-100 dark:bg-slate-900 shadow-lg">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-[#C6F432] bg-[#0B0B0C] shadow-lg">
                 {compressingAvatar ? (
-                  <div className="w-full h-full flex items-center justify-center bg-slate-900/60">
-                    <Loader2 className="animate-spin text-emerald-400" size={28} />
+                  <div className="w-full h-full flex items-center justify-center bg-black/60">
+                    <Loader2 className="animate-spin text-[#C6F432]" size={28} />
                   </div>
                 ) : (
                   <img
@@ -384,7 +384,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
                 onClick={() => fileInputRef.current?.click()}
                 disabled={compressingAvatar}
                 aria-label="Galereyadan rasm tanlash"
-                className="absolute -bottom-2 -right-2 min-w-[40px] min-h-[40px] px-2.5 rounded-xl bg-emerald-600 text-white shadow-lg border-2 border-white dark:border-[#0b1218] flex items-center justify-center hover:bg-emerald-500 transition-colors"
+                className="absolute -bottom-2 -right-2 min-w-[40px] min-h-[40px] px-2.5 rounded-xl bg-[#C6F432] text-[#0B0B0C] shadow-lg border-2 border-[#121214] flex items-center justify-center hover:bg-[#d5f75c] transition-colors"
               >
                 <Camera size={17} />
               </button>
@@ -403,9 +403,9 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={compressingAvatar}
-                className="min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-emerald-500/50 transition-colors"
+                className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-white/15 bg-white/5 text-xs sm:text-sm font-semibold text-white hover:border-[#C6F432]/60 transition-colors"
               >
-                <Camera size={15} className="text-emerald-500" />
+                <Camera size={15} className="text-[#C6F432]" />
                 {uploadedAvatar ? 'Boshqa rasm tanlash' : 'Galereyadan rasm joylash'}
               </button>
 
@@ -413,7 +413,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
                 <button
                   type="button"
                   onClick={() => setUploadedAvatar(null)}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-500/30 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                  className="min-h-[42px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-500/30 text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition-colors"
                 >
                   <Trash2 size={14} />
                   Olib tashlash
@@ -421,10 +421,9 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
               )}
             </div>
 
-            {/* Optional quick avatar presets when no gallery photo is uploaded */}
             {!uploadedAvatar && (
               <div className="w-full">
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center mb-2">
+                <p className="text-[11px] text-white/50 text-center mb-2">
                   Yoki tayyor avatarlardan birini tanlang
                 </p>
                 <div className="grid grid-cols-6 gap-2">
@@ -436,8 +435,8 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
                       title={av.label}
                       className={`aspect-square rounded-xl overflow-hidden border-2 transition-all ${
                         avatarSeed === av.seed
-                          ? 'border-emerald-500 scale-105'
-                          : 'border-transparent opacity-65 hover:opacity-100'
+                          ? 'border-[#C6F432] scale-105'
+                          : 'border-white/10 opacity-65 hover:opacity-100'
                       }`}
                     >
                       <img
@@ -456,14 +455,14 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
           <div className="space-y-1.5">
             <label
               htmlFor="auth-fullname"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-semibold text-white/75"
             >
               Ismingiz
             </label>
             <div className="relative">
               <UserIcon
                 size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
               />
               <input
                 id="auth-fullname"
@@ -477,7 +476,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
                   setFormError(null);
                   setFullName(e.target.value);
                 }}
-                className="w-full min-h-[48px] pl-11 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm sm:text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-emerald-500 transition-colors"
+                className="w-full min-h-[48px] pl-11 pr-4 py-3 rounded-xl bg-[#0B0B0C] border border-white/15 text-sm sm:text-base font-medium text-white placeholder:text-white/35 outline-none focus:border-[#C6F432] transition-colors"
               />
             </div>
           </div>
@@ -487,11 +486,11 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="auth-username"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-white/75"
               >
                 Username (takrorlanmas)
               </label>
-              <span className="font-mono-num text-[11px] text-slate-400">
+              <span className="font-mono-num text-[11px] text-[#C6F432]">
                 {letterCount}/5 harf
               </span>
             </div>
@@ -499,7 +498,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
             <div className="relative">
               <AtSign
                 size={18}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
               />
               <input
                 id="auth-username"
@@ -511,59 +510,58 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
                 placeholder="abbos_27"
                 value={rawUsername}
                 onChange={handleUsernameChange}
-                className={`w-full min-h-[48px] pl-11 pr-11 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border text-sm sm:text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition-colors ${
+                className={`w-full min-h-[48px] pl-11 pr-11 py-3 rounded-xl bg-[#0B0B0C] border text-sm sm:text-base font-medium text-white placeholder:text-white/35 outline-none transition-colors ${
                   usernameStatus === 'taken' || usernameStatus === 'invalid'
                     ? 'border-rose-500 focus:border-rose-500'
                     : usernameStatus === 'available'
-                      ? 'border-emerald-500 focus:border-emerald-500'
-                      : 'border-slate-200 dark:border-white/10 focus:border-emerald-500'
+                      ? 'border-[#C6F432] focus:border-[#C6F432]'
+                      : 'border-white/15 focus:border-[#C6F432]'
                 }`}
               />
               <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
                 {usernameStatus === 'checking' && (
-                  <Loader2 size={18} className="animate-spin text-emerald-500" />
+                  <Loader2 size={18} className="animate-spin text-[#C6F432]" />
                 )}
                 {usernameStatus === 'available' && (
-                  <CheckCircle2 size={18} className="text-emerald-500" />
+                  <CheckCircle2 size={18} className="text-[#C6F432]" />
                 )}
                 {(usernameStatus === 'taken' || usernameStatus === 'invalid') && (
-                  <AlertCircle size={18} className="text-rose-500" />
+                  <AlertCircle size={18} className="text-rose-400" />
                 )}
               </div>
             </div>
 
-            {/* Clear Status Feedback Line */}
             <div className="min-h-[20px] text-xs flex items-center gap-1.5">
               {usernameStatus === 'idle' && (
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="text-white/50">
                   Kamida 5 ta lotin harfidan iborat bo‘lishi kerak (a-z, 0-9, _)
                 </span>
               )}
               {usernameStatus === 'invalid' && (
-                <span className="text-rose-500 font-medium">
+                <span className="text-rose-400 font-medium">
                   Faqat lotin harflari (a-z), raqamlar (0-9) va _ belgisidan foydalaning
                 </span>
               )}
               {usernameStatus === 'too_short' && (
-                <span className="text-amber-500 font-medium">
+                <span className="text-amber-300 font-medium">
                   Kamida 5 ta lotin harfi bo‘lishi shart (hozir: {letterCount} ta harf)
                 </span>
               )}
               {usernameStatus === 'checking' && (
-                <span className="text-slate-400">Band emasligi tekshirilmoqda...</span>
+                <span className="text-white/60">Band emasligi tekshirilmoqda...</span>
               )}
               {usernameStatus === 'available' && (
-                <span className="text-emerald-500 font-medium">
+                <span className="text-[#C6F432] font-medium">
                   @{cleanUsername} — bo‘sh, foydalanish mumkin
                 </span>
               )}
               {usernameStatus === 'taken' && (
-                <span className="text-rose-500 font-medium">
+                <span className="text-rose-400 font-medium">
                   @{cleanUsername} allaqachon ishlatilgan — boshqa username kiriting
                 </span>
               )}
               {usernameStatus === 'error' && (
-                <span className="text-amber-500">
+                <span className="text-amber-300">
                   Tekshirishda xatolik yuz berdi, yuborishda qayta tekshiriladi
                 </span>
               )}
@@ -571,7 +569,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
           </div>
 
           {formError && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs sm:text-sm flex items-start gap-2.5">
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-start gap-2.5">
               <AlertCircle size={17} className="shrink-0 mt-0.5" />
               <span>{formError}</span>
             </div>
@@ -580,7 +578,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ onClose, onLoginSuccess, onStartC
           <button
             type="submit"
             disabled={isSubmitDisabled}
-            className="w-full min-h-[50px] py-3.5 px-6 rounded-xl bg-emerald-600 text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 hover:bg-emerald-500 active:scale-[0.99] transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+            className="w-full min-h-[50px] py-3.5 px-6 rounded-xl bg-[#C6F432] hover:bg-[#d5f75c] text-[#0B0B0C] font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 active:scale-[0.99] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
